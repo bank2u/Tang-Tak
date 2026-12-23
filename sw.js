@@ -1,6 +1,7 @@
 /*
  * Offline mode. Shows the saved copy at once, then fetches a fresh copy for
- * the next open. Changing a file (such as holidays.js) needs no version bump.
+ * the next open. An app that stays open asks for a check when the user comes back,
+ * and is told when the saved copy is newer than the page. Changing a file (such as holidays.js) needs no version bump.
  * Only the files listed here and themes/ are handled; preview.html always uses
  * the network.
  */
@@ -24,11 +25,34 @@ function inTurn(job) {
 function saveAll() {
   return caches.open(CACHE).then(function (cache) {
     return savedThemes(cache).then(function (themes) {
-      return cache.addAll(FILES.concat(themes).map(function (file) {
-        return new Request(file, { cache: 'no-cache' });
-      }));
+      var files = FILES.concat(themes);
+      var before;
+      return marks(cache, files).then(function (old) {
+        before = old;
+        return cache.addAll(files.map(function (file) { return new Request(file, { cache: 'no-cache' }); }));
+      }).then(function () { return marks(cache, files); }).then(function (now) {
+        return now.some(function (mark, i) { return before[i] !== null && before[i] !== mark; }); // true: something is new
+      });
     });
   });
+}
+
+// What tells two versions of a file apart: the server's ETag, or else the text itself.
+function marks(cache, files) {
+  return Promise.all(files.map(function (file) {
+    return cache.match(file).then(function (response) {
+      return response ? response.headers.get('ETag') || response.text() : null;
+    });
+  }));
+}
+
+function update() {
+  return inTurn(saveAll).then(function (isNew) {
+    if (!isNew) { return null; }
+    return self.clients.matchAll().then(function (pages) {
+      pages.forEach(function (page) { page.postMessage({ updated: true }); });
+    });
+  })['catch'](function () {}); // offline: the next check tries again
 }
 
 var THEME = /\/themes\/([a-z0-9]+)\.js$/;
@@ -68,6 +92,7 @@ function keepOnly(names) {
 }
 
 self.addEventListener('message', function (event) {
+  if (event.data && event.data.check) { event.waitUntil(update()); }
   if (event.data && event.data.themes) {
     event.waitUntil(inTurn(function () { return keepOnly(event.data.themes); }));
   }
@@ -99,6 +124,6 @@ self.addEventListener('fetch', function (event) {
   // app.js is the last listed file the page asks for, so the page is whole by now.
   // Only a theme comes later: it is old or new, and works with both.
   if (url === scope + 'app.js') {
-    event.waitUntil(cached.then(function () { return inTurn(saveAll); })['catch'](function () {}));
+    event.waitUntil(cached.then(update));
   }
 });

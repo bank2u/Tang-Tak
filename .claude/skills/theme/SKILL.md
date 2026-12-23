@@ -27,9 +27,9 @@ No picture files, fonts or endless motion. A theme is about 1.5-2 KB; one pictur
    - `sky(pen, tint)`: draw the big quiet shape in `tint[0]` (light beams, a moon, a splash). It must have a finished edge: stop it above the ground, not at a cut. The scene is 360x420 and the bucket covers most of it. The handle runs from 36,104 up over the middle and down to 324,104, and cuts through anything it meets. Safe places are the two top corners (x -14 to 45 or 315 to 374, y 10 to 60), and a thin strip down each side (x under 25 or over 338). Below x -16 or above 376 the edge of a phone cuts it. Payday months 12 and 01 have the BONUS flag in the top right corner, so leave that free there. In landscape the speech bubble is just above y 0.
    - `left(pen, tint)` and `right(pen, tint)`: one thing on the ground at each side, about 60 wide and 110 high, standing on y 395-405. `right` is not drawn when the user is almost broke, because the sad duck stands there.
    - `trim(pen)`: on the lip. `Themes.onLip(t)` gives a point on it, `Themes.LIP` is its line. The number is drawn on top and starts at about y 170, so stay above that.
-   - `behind(pen)`: the head top is at 0,-90. In two of the four phases only the part above y -40 shows, so the costume must work around the head. The hat covers x -30 to 30 above y -80. When the user is almost broke the duck is small, with the leak on its left, so use one bold shape with its own colour: thin or orange tubes read as straws, and round brown ones as bear ears.
+   - `behind(pen)`: the head top is at 0,-90. In steady mode and two of the four phases only the part above y -40 shows, so the costume must work around the head. The hat covers x -30 to 30 above y -80. When the user is almost broke the duck is small, with the leak on its left, so use one bold shape with its own colour: thin or orange tubes read as straws, and round brown ones as bear ears.
    - `face(pen)`: drawn under the eyes (x -28 and 28, y -48) and bill (0,-45). Stay off those.
-   - `jokes`: 8 or more, 34 characters or fewer, simple English, about the bucket or the duck. Every phase tells them, so they must fit a full and an empty bucket. Never joke that the user is poor.
+   - `jokes`: 8 or more, 34 characters or fewer, simple English, about the bucket or the duck. Every phase tells them, so they must fit a full and an empty bucket. Steady mode (a low average early in the cycle) does not, so there is no need to write for it. Never joke that the user is poor.
 3. Put the name in `CALENDAR`.
 4. Check it (below).
 
@@ -61,4 +61,4 @@ node tests/app.e2e.js
 node .claude/skills/theme/scripts/sheet.js themes.png christmas
 ```
 
-The last one draws the theme in all four phases. Save the picture outside the repository, open it and look: tests cannot see an ugly costume. Check that the number is still the first thing you see, the duck's mood is clear, nothing in the sky is cut in half by the handle, and the form is readable. Show the picture to the user before you call it done.
+The last one draws the theme in all four phases, and last in steady mode, where the duck wears its hat straight with a chin strap. Save the picture outside the repository, open it and look: tests cannot see an ugly costume. Check that the number is still the first thing you see, the duck's mood is clear, nothing in the sky is cut in half by the handle, and the form is readable. Show the picture to the user before you call it done.

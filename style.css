@@ -174,11 +174,13 @@ button { cursor: pointer; touch-action: manipulation; }
 .close svg { display: block; margin: 0 auto; }
 .close path { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
 
-/* Under 50 THB a day: a red card with a warning sign */
-.money.tight { background: var(--error); color: #fff; }
+/* 50 THB a day or less: a warning sign, and a red card once payday is close.
+   Before that it stays calm: a red card for weeks only scolds. */
+.low .money.tight { background: var(--error); color: #fff; }
 .warning { display: none; flex: none; margin-right: 8px; }
 .tight .warning { display: block; }
-.warning .mark { stroke: var(--error); stroke-width: 3.4; stroke-linecap: round; }
+.low .warning .mark { stroke: var(--error); }
+.warning .mark { stroke: var(--sheet); stroke-width: 3.4; stroke-linecap: round; }
 
 .result, .row { display: flex; align-items: center; }
 .result-text { flex: 1 1 auto; min-width: 0; margin-right: 8px; }
@@ -228,6 +230,8 @@ button { cursor: pointer; touch-action: manipulation; }
 .move .actor { will-change: transform; }
 .fresh .move .actor { animation: float 2.4s ease-in-out; transform-origin: 35% 30%; }
 .middle .move .actor { animation: peek 1.6s cubic-bezier(.16, 1, .3, 1); }
+/* Steady mode: one slow bob, after .fresh and .middle so it wins */
+.steady .move .actor { animation: bob 2s ease-in-out; }
 .low .move .actor { animation: shiver .9s linear; }
 .payday .move .actor { animation: jump 1.1s cubic-bezier(.3, 0, .3, 1); transform-origin: 40% 30%; }
 @keyframes float {
@@ -240,6 +244,11 @@ button { cursor: pointer; touch-action: manipulation; }
 @keyframes peek {
   0%, 20% { transform: translateY(24%); }
   70%, 100% { transform: translateY(0); }
+}
+@keyframes bob {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(3%); }
+  80% { transform: translateY(1.2%); }
 }
 @keyframes shiver {
   0%, 100% { transform: translateX(0); }

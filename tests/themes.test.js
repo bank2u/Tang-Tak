@@ -22,8 +22,9 @@ const light = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 
 const contrast = (a, b) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
 // How far apart two colours are, hue included: two oranges are close, green and yellow are not.
 const distance = (a, b) => Math.hypot(...[1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)));
-const draw = (theme, phase) => {
-  const state = { theme, phase, left: 0.5, cycleLength: 30, text: '15' };
+const draw = (theme, mood) => { // steady mode is drawn in the phases fresh and middle
+  const steady = mood === 'steady';
+  const state = { theme, phase: steady ? 'middle' : mood, steady, left: 0.5, cycleLength: 30, text: '15' };
   return Bucket.back(state) + Bucket.duck(state);
 };
 

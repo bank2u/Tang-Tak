@@ -75,6 +75,8 @@ Each phase floods the page with one colour. The money card uses a pale tint of t
 | Almost broke | 33% or less | orange | cracked, loose handle; worried duck puts its hat under the leak |
 | Payday | 0 days | green | full of coins; happy duck, wings up, hat full of coins |
 
+**Steady mode.** An average of 50 THB a day or less while the page is sky or yellow. Only three things change: the duck (hat on straight with a chin strap, eyes open, both wings on the lip), the jokes, and the money card. The leaking bucket is not used here, because it means payday is near.
+
 **The Three Signals Rule.** A phase always shows in colour, water level and duck together, so it never depends on colour alone.
 
 **The Costume Rule.** A seasonal theme (`themes.js`) may repaint the bucket, swap the clouds for other sky, stand one thing on the ground at each side, trim the lip, dress the duck and add jokes. It never changes the page colour, the water or the number, because those carry the countdown. One theme lasts a whole pay cycle.
@@ -106,11 +108,11 @@ Soft and thick, like a sticker. Outlines are 4 to 6 units wide in the 360x420 sc
 - **Money:** one small text link, "Add money left", until the user taps it. Then the form pops up as a small bucket: a red lip with a yellow pin on the left and a yellow close button on the right, and the field inside. A saved average shows on a plain card with an Update button. Update opens the same form with a small "Remove" link under Save, which clears the amount at once and brings back "Add money left". It is hidden on payday.
 - **Bonus:** in the December and January cycles a small folded red BONUS ribbon hangs on the handle, under the grip when almost broke. On payday it grows and sits under YAY.
 - **Joke:** a white speech bubble above the scene. Its tail points to the side where the duck is: left, or right when almost broke. Lines come from `jokes.js` in random order, and none repeats until all in the phase have been shown.
-- **Low average:** under 50 THB a day, the card turns red with white text and a warning sign. This is the only strong colour besides the page itself.
+- **Low average:** at 50 THB a day or less the card gets a warning sign. In steady mode it keeps its pale colour, because a red card for weeks only scolds. When almost broke it turns red with white text, the only strong colour besides the page itself.
 - **Error:** red border, red focus ring and red text under the field. It clears when the user types.
 
 ## Motion
-The duck floats, peeks, shivers or jumps once on opening and once per tap. Only its layer moves, by `transform`, so an old phone never redraws the picture. The money form grows up once from its bottom edge when opened. Nothing loops, and reduced motion turns it all off.
+The duck floats, peeks, bobs, shivers or jumps once on opening and once per tap. Only its layer moves, by `transform`, so an old phone never redraws the picture. The money form grows up once from its bottom edge when opened. Nothing loops, and reduced motion turns it all off.
 
 ## Do's and Don'ts
 - **Do** keep the number, the field and Save visible above an open keyboard: only the bucket and the form stay (`.typing` in `style.css`).

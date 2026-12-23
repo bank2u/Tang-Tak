@@ -1,1 +1,55 @@
-# Tang-Tak
+# Tang Tak (ถังแตก)
+
+How many days until payday? Open it and the answer is the biggest thing on the screen.
+
+Payday is the 25th. If that is a weekend or a Thai bank holiday, the app counts to the working day before. The bucket's water level shows how much of the cycle is left.
+
+## Run it
+
+It is a static site with no build step. Serve this folder with any web server:
+
+```bash
+python3 -m http.server 8000
+```
+
+- `http://localhost:8000/` is the app.
+- `http://localhost:8000/preview.html` shows the app on chosen dates.
+
+To install it or use it offline, host it over HTTPS (`localhost` also works).
+
+## Update the holidays
+
+Edit `holidays.js` once a year, and whenever a special bank holiday is announced. The list for the next year usually comes out in August, on the [Bank of Thailand site](https://www.bot.or.th/en/financial-institutions-holiday.html). Phones pick up the new file the second time the app is opened online.
+
+A year with no list is checked for weekends only, and the app says so. The lists now cover 2026 and 2027.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `index.html`, `style.css`, `app.js` | The screen |
+| `bucket.js` | Draws the bucket, the number and the duck |
+| `jokes.js` | Speech bubble lines, 30 for each phase |
+| `letters.js` | Draws headings and button labels in the same letters as the number |
+| `payday.js` | Date and money rules |
+| `holidays.js` | Bank holidays by year |
+| `sw.js`, `manifest.webmanifest`, `icons/` | Install and offline mode |
+| `preview.html` | Look at the app on any date (not part of the app) |
+| `PRODUCT.md`, `DESIGN.md` | What the product is and how it looks |
+| `DUCK.md` | Character sheet for the duck (in Thai) |
+
+## Tests
+
+```bash
+node --test tests/payday.test.js
+```
+
+```bash
+node tests/app.e2e.js
+```
+
+The second one needs [Playwright](https://playwright.dev).
+
+## Credits
+
+The big digits and the lettering are outlines from Lilita One by Juan Montoreano, [SIL Open Font License 1.1](https://openfontlicense.org).

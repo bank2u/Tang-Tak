@@ -1,0 +1,329 @@
+// The app in a real browser. Needs Playwright. Run: node tests/app.e2e.js
+const assert = require('node:assert');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { chromium } = require('playwright');
+const JOKES = require('../jokes.js');
+
+const ROOT = path.join(__dirname, '..');
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const deployed = {}; // stands in for files on disk: '/name' -> new text, or null to cut the connection
+const server = http.createServer((req, res) => {
+  const name = req.url.split('?')[0].replace(/\/$/, '/index.html');
+  if (deployed[name] === null) { req.socket.destroy(); return; }
+  fs.readFile(path.join(ROOT, name), (err, data) => {
+    if (deployed[name]) { data = deployed[name]; }
+    res.writeHead(err ? 404 : 200, { 'content-type': TYPES[path.extname(name)] || 'text/plain' });
+    res.end(data);
+  });
+});
+
+(async () => {
+  await new Promise((done) => server.listen(0, done));
+  const url = `http://localhost:${server.address().port}/`;
+  const browser = await chromium.launch();
+  const phone = { viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true };
+  let failed = 0;
+  const errors = [];
+
+  const jobs = [];
+  const test = (name, options, run) => jobs.push(() => runTest(name, options, run));
+  const runTest = async (name, options, run) => {
+    const context = await browser.newContext({ ...phone, serviceWorkers: 'block', ...options });
+    context.on('weberror', (e) => errors.push(`${name}: ${e.error()}`));
+    try { await run(context); console.log('ok   ' + name); }
+    catch (e) { failed++; console.log(`FAIL ${name}\n     ${e.message}`); }
+    await context.close();
+  };
+  const open = async (context, thaiTime) => {
+    const page = await context.newPage();
+    if (thaiTime) { await page.clock.install({ time: new Date(thaiTime + '+07:00') }); }
+    await page.goto(url);
+    return page;
+  };
+  // Drawn lettering keeps its words in .sr-only, which is what screen readers get.
+  const text = async (page, id) => {
+    const words = page.locator('#' + id + ' .sr-only');
+    return (await words.count()) ? words.textContent() : page.locator('#' + id).innerText();
+  };
+  const save = async (page, value) => {
+    for (const id of ['#add', '#update']) {
+      if (await page.locator(id).isVisible()) { await page.click(id); }
+    }
+    await page.fill('#amount', value);
+    await page.click('[type=submit]');
+  };
+
+  test('one cycle: save, reopen, update, payday, new cycle', {}, async (context) => {
+    let page = await open(context, '2026-12-23T09:00:00');
+    assert.match(await page.textContent('#summary'), /^2 days until payday, Fri 25 Dec$/);
+    await save(page, '1,000');
+    assert.strictEqual(await text(page, 'average'), 'Average 500 THB/day');
+    assert.strictEqual(await text(page, 'from'), 'From 1,000 THB on 23 Dec');
+    await page.close();
+
+    page = await open(context, '2026-12-23T20:00:00');
+    assert.strictEqual(await text(page, 'from'), 'From 1,000 THB on 23 Dec');
+    await page.close();
+
+    page = await open(context, '2026-12-24T09:00:00');
+    assert.match(await page.textContent('#summary'), /^1 day until payday/);
+    assert.strictEqual(await text(page, 'average'), 'Average 500 THB/day');
+    await save(page, '300');
+    assert.strictEqual(await text(page, 'average'), 'Average 300 THB/day');
+    assert.strictEqual(await text(page, 'from'), 'From 300 THB on 24 Dec');
+    await page.close();
+
+    page = await open(context, '2026-12-25T09:00:00');
+    assert.strictEqual(await text(page, 'date'), 'It\u2019s payday!');
+    assert.ok(!(await page.locator('#money').isVisible()));
+    await page.close();
+
+    page = await open(context, '2026-12-26T09:00:00');
+    assert.match(await page.textContent('#summary'), /^30 days/);
+    assert.ok(await page.locator('#add').isVisible());
+    assert.strictEqual(await page.evaluate(() => localStorage.length), 0);
+  });
+
+  test('moved paydays', {}, async (context) => {
+    for (const [date, days, payday] of [['2027-04-20', 3, 'Fri 23 Apr'], ['2027-10-20', 2, 'Fri 22 Oct']]) {
+      const page = await open(context, date + 'T09:00:00');
+      assert.match(await page.textContent('#summary'), new RegExp(`^${days} days until payday, ${payday}`));
+      assert.ok(await page.getByText('Moved from the 25th', { exact: true }).isVisible());
+      await page.close();
+    }
+  });
+
+  test('wrong amounts show an error and keep the old balance', {}, async (context) => {
+    const page = await open(context, '2026-12-23T09:00:00');
+    await page.click('#add');
+    for (const bad of ['abc', '', '-5', '1.234']) {
+      await page.fill('#amount', bad);
+      await page.click('[type=submit]');
+      assert.strictEqual(await text(page, 'error'), 'Enter an amount of 0 or more');
+      assert.strictEqual(await page.evaluate(() => localStorage.length), 0);
+    }
+    await save(page, '0');
+    assert.strictEqual(await text(page, 'average'), 'Average 0 THB/day');
+    await save(page, 'abc');
+    await page.click('#cancel');
+    assert.strictEqual(await text(page, 'average'), 'Average 0 THB/day');
+  });
+
+  test('the form stays closed until asked for', {}, async (context) => {
+    const page = await open(context, '2026-12-23T09:00:00');
+    assert.ok(!(await page.locator('#form').isVisible()));
+    await page.click('#add');
+    assert.strictEqual(await page.evaluate(() => document.activeElement.id), 'amount');
+    await page.click('#cancel');
+    assert.ok(!(await page.locator('#form').isVisible()));
+    assert.strictEqual(await page.evaluate(() => document.activeElement.id), 'add');
+  });
+
+  test('an average under 50 THB/day is shown as a warning', {}, async (context) => {
+    const page = await open(context, '2026-12-23T09:00:00'); // 2 days left
+    for (const [amount, average, tight] of [['100', 50, false], ['99.99', 49, true], ['0', 0, true], ['1000', 500, false]]) {
+      await save(page, amount);
+      assert.strictEqual(await text(page, 'average'), `Average ${average} THB/day`);
+      assert.strictEqual(await page.locator('#warning').isVisible(), tight, amount);
+      assert.strictEqual(await page.locator('.money.tight').count(), tight ? 1 : 0, amount);
+    }
+  });
+
+  test('typing survives midnight', {}, async (context) => {
+    const page = await open(context, '2026-12-23T23:59:30');
+    await page.click('#add');
+    await page.fill('#amount', '300');
+    await page.clock.fastForward(40000);
+    await page.click('[type=submit]');
+    assert.strictEqual(await text(page, 'average'), 'Average 300 THB/day');
+    assert.strictEqual(await text(page, 'from'), 'From 300 THB on 24 Dec');
+  });
+
+  test('an open page changes at Thai midnight, on a phone in another time zone', { timezoneId: 'America/New_York' }, async (context) => {
+    const page = await open(context, '2026-12-24T23:59:30');
+    assert.match(await page.textContent('#summary'), /^1 day/);
+    await page.clock.fastForward(40000);
+    assert.match(await page.textContent('#summary'), /^YAY/);
+  });
+
+  test('blocked storage does not break the app', {}, async (context) => {
+    await context.addInitScript(() => {
+      Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });
+    });
+    const page = await open(context, '2026-12-23T09:00:00');
+    await save(page, '1000');
+    assert.strictEqual(await text(page, 'average'), 'Average 500 THB/day');
+    assert.match(await text(page, 'from'), /Not saved on this device/);
+  });
+
+  test('tapping the bucket changes the joke', {}, async (context) => {
+    const page = await open(context, '2026-12-23T09:00:00');
+    const told = [await text(page, 'joke')];
+    for (let i = 1; i <= JOKES.low.length; i++) {
+      await page.tap('#bucket');
+      told.push(await text(page, 'joke'));
+    }
+    assert.deepStrictEqual(told.slice(0, -1).sort(), JOKES.low.slice().sort()); // each one once
+    assert.notStrictEqual(told[told.length - 1], told[told.length - 2]);
+  });
+
+  test('each phase has its own duck, inside the screen', {}, async (context) => {
+    const ducks = [];
+    for (const [date, digits] of [['2026-12-26', 2], ['2027-01-10', 2], ['2026-12-23', 1], ['2026-12-25', 3]]) {
+      const page = await context.newPage();
+      await page.goto(`${url}?today=${date}`);
+      ducks.push(await page.innerHTML('#duck'));
+      assert.strictEqual(await page.locator('#front clipPath[id^=n]').count(), digits, date);
+      await page.locator('#bucket').evaluate((e) => e.classList.remove('move'));
+      const box = await page.locator('#duck').evaluate((svg) => {
+        const all = [...svg.querySelectorAll('path, ellipse, circle')].filter((e) => !e.closest('clipPath') && !e.closest('[clip-path]'));
+        const r = all.map((e) => e.getBoundingClientRect());
+        return { left: Math.min(...r.map((b) => b.left)), right: Math.max(...r.map((b) => b.right)),
+          top: Math.min(...r.map((b) => b.top)) - document.getElementById('joke').getBoundingClientRect().bottom };
+      });
+      assert.ok(box.left >= 0 && box.right <= 360 && box.top >= -8, date + JSON.stringify(box));
+      await page.close();
+    }
+    assert.strictEqual(new Set(ducks).size, 4);
+  });
+
+  test('the bucket shrinks again after the screen gets shorter', {}, async (context) => {
+    const page = await open(context, '2026-12-23T09:00:00');
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.setViewportSize({ width: 360, height: 600 });
+    await page.waitForFunction(() => document.documentElement.scrollHeight <= innerHeight, null, { timeout: 2000 });
+  });
+
+  test('lettering stays readable as text, and Cancel closes the form', {}, async (context) => {
+    const page = await open(context, '2026-12-23T09:00:00');
+    assert.strictEqual(await page.locator('#date .sr-only').textContent(), 'Fri 25 Dec');
+    assert.strictEqual(await page.locator('#date svg').count(), 3);
+    await page.click('#add');
+    await page.getByRole('button', { name: 'Save' }).waitFor();
+    await page.getByLabel('Money left', { exact: true }).last().waitFor();
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    assert.ok(await page.locator('#add').isVisible());
+  });
+
+  test('every joke fits on one line at 320px wide', { viewport: { width: 320, height: 568 } }, async (context) => {
+    const page = await open(context);
+    const long = await page.evaluate(() => {
+      const el = document.getElementById('joke');
+      const height = el.offsetHeight;
+      return [].concat(JOKES.fresh, JOKES.middle, JOKES.low, JOKES.payday)
+        .filter((joke) => { el.textContent = joke; return el.offsetHeight > height; });
+    });
+    assert.deepStrictEqual(long, []);
+  });
+
+  test('no scrolling at 360x640, and targets are 44px or more', {}, async (context) => {
+    for (const date of ['2026-12-26', '2027-01-10', '2026-12-23', '2026-12-25', '2027-10-20', '2028-01-04']) {
+      const page = await context.newPage();
+      await page.goto(`${url}?today=${date}`);
+      const fits = () => page.evaluate(() => {
+        const d = document.documentElement;
+        return d.scrollHeight <= innerHeight && d.scrollWidth <= innerWidth;
+      });
+      assert.ok(await fits(), date);
+      if (date !== '2026-12-25') {
+        await save(page, '');
+        assert.ok(await fits(), date + ' with error');
+        await save(page, '10');
+        assert.ok(await fits(), date + ' with a low average');
+        await save(page, '999,999,999.99');
+        assert.ok(await fits(), date + ' with a long amount');
+        await page.click('#update');
+        assert.ok(await fits(), date + ' while updating');
+      }
+      const small = await page.evaluate(() => [...document.querySelectorAll('button, input')]
+        .filter((e) => e.offsetHeight && e.offsetHeight < 44).map((e) => e.id));
+      assert.deepStrictEqual(small, []);
+      await page.close();
+    }
+  });
+
+  test('preview days follow one cycle and leave the real balance alone', {}, async (context) => {
+    const page = await context.newPage();
+    await page.goto(url + 'preview.html');
+    const app = page.frameLocator('#phone');
+    await app.locator('#add').click();
+    await app.locator('#amount').fill('1000');
+    await app.locator('[type=submit]').click();
+    await page.click('#d2026-12-24');
+    await app.getByText('Average 500 THB/day').waitFor();
+    await app.getByText('From 1,000 THB on 23 Dec').waitFor();
+    await page.click('#d2026-12-26');
+    await app.locator('#add').waitFor();
+    assert.strictEqual(await page.evaluate(() => localStorage.length), 0);
+  });
+
+  test('opening preview.html does not replace the saved app', { serviceWorkers: 'allow' }, async (context) => {
+    const page = await context.newPage();
+    await page.goto(url);
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.goto(url + 'preview.html');
+    assert.strictEqual(await page.title(), 'Tang Tak preview');
+    await page.waitForTimeout(500); // time for a wrong copy to be saved
+    await page.goto(url);
+    assert.match(await page.textContent('#summary'), /payday/);
+  });
+
+  test('an update cut halfway keeps the old app, a full one replaces it', { serviceWorkers: 'allow' }, async (context) => {
+    const read = (name) => fs.readFileSync(path.join(ROOT, name), 'utf8');
+    const open = async () => {
+      const page = await context.newPage();
+      await page.goto(url);
+      assert.match(await page.textContent('#summary'), /payday/);
+      return page;
+    };
+    let page = await open();
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.close();
+    try {
+      // New app.js only works with new bucket.js, and bucket.js does not arrive.
+      deployed['/app.js'] = read('app.js').replace('Bucket.back(', 'Bucket.newBack(');
+      deployed['/bucket.js'] = null;
+      page = await open();
+      await page.waitForTimeout(500);
+      await page.close();
+      page = await open();
+      assert.ok(await page.evaluate(() => !!Bucket.back));
+      await page.close();
+
+      deployed['/bucket.js'] = read('bucket.js').replace('back: back', 'newBack: back');
+      page = await open();
+      await page.waitForFunction(async () => /newBack/.test(await (await caches.match('bucket.js')).text()));
+      await page.close();
+      page = await open();
+      assert.ok(await page.evaluate(() => !!Bucket.newBack));
+    } finally {
+      delete deployed['/app.js'];
+      delete deployed['/bucket.js'];
+    }
+  });
+
+  test('works offline after the first visit', { serviceWorkers: 'allow' }, async (context) => {
+    let page = await context.newPage();
+    await page.goto(url);
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.close();
+    await context.setOffline(true);
+    server.closeAllConnections();
+    page = await context.newPage();
+    await page.goto(url);
+    assert.match(await page.textContent('#summary'), /payday/);
+    assert.notStrictEqual(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgba(0, 0, 0, 0)');
+  });
+
+  // Four at a time. The last three change what the server does, so they run alone.
+  const alone = jobs.splice(-3);
+  await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) { await jobs.shift()(); } }));
+  for (const job of alone) { await job(); }
+
+  await browser.close();
+  server.close();
+  errors.forEach((e) => console.log('page error: ' + e));
+  process.exit(failed || errors.length ? 1 : 0);
+})();

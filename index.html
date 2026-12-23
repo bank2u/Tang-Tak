@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tang Tak: days to payday</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="How many days until payday on the 25th.">
+<meta name="theme-color" content="#8ad4f8">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tang Tak">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="fresh">
+<main id="app" class="app" hidden>
+
+  <h1 id="summary" class="sr-only"></h1>
+
+  <button id="bucket" class="bucket" type="button">
+    <span class="joke"><span id="joke" class="bubble" aria-live="polite"></span></span>
+    <span id="art" class="art" aria-hidden="true">
+      <span id="scene" class="scene">
+        <svg id="back" viewBox="0 0 360 420" focusable="false"></svg>
+        <span class="actor"><svg id="duck" viewBox="0 0 360 420" focusable="false"></svg></span>
+        <svg id="front" viewBox="0 0 360 420" focusable="false"></svg>
+      </span>
+    </span>
+  </button>
+
+  <div class="side">
+    <div class="when" aria-hidden="true">
+      <p id="unit" class="unit"></p>
+      <p id="date" class="date"></p>
+      <p id="moved" class="moved" hidden>Moved from the 25th</p>
+    </div>
+    <p id="notice" class="notice" hidden></p>
+
+    <section id="money" class="money" aria-label="Money left">
+      <button id="add" class="link add" type="button" hidden>Add money left</button>
+      <div id="result" class="result" hidden>
+        <svg id="warning" class="warning" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true" focusable="false"><path d="M16 4L29 27H3Z" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path class="mark" d="M16 12V19M16 24V24.1"/></svg>
+        <div class="result-text">
+          <p id="average" class="average"></p>
+          <p id="from" class="from"></p>
+        </div>
+        <button id="update" class="button quiet" type="button" data-letters>Update</button>
+      </div>
+      <form id="form" novalidate hidden>
+        <div class="form-top">
+          <label for="amount" data-letters>Money left</label>
+          <button id="cancel" class="close" type="button" aria-label="Cancel"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M5 5L19 19M19 5L5 19"/></svg></button>
+        </div>
+        <div class="row">
+          <span class="field">
+            <input id="amount" type="text" inputmode="decimal" autocomplete="off" maxlength="14" aria-describedby="error">
+            <span class="thb" aria-hidden="true">THB</span>
+          </span>
+          <button class="button" type="submit" data-letters>Save</button>
+        </div>
+        <p id="error" class="error" role="alert"></p>
+      </form>
+    </section>
+  </div>
+</main>
+<noscript><p class="noscript">Turn on JavaScript to see how many days are left.</p></noscript>
+<script src="holidays.js"></script>
+<script src="payday.js"></script>
+<script src="jokes.js"></script>
+<script src="letters.js"></script>
+<script src="bucket.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

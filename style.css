@@ -1,0 +1,259 @@
+/* Written for 2020 phones: no flex gap, no aspect-ratio, no dvh. */
+:root {
+  --ink: #14264a;
+  --ground: #8ad4f8;
+  --sheet: #e2f4fd;
+  --yellow: #ffd43b;
+  --red: #ff4f64;
+  --focus: #2553d9;
+  --error: #a3122a;
+}
+.middle { --ground: #ffd43b; --sheet: #fff3c4; }
+.low { --ground: #ffa14d; --sheet: #ffe6cf; }
+.payday { --ground: #5fd48c; --sheet: #dcf7e6; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 16px/1.35 ui-rounded, -apple-system, BlinkMacSystemFont, Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] { display: none !important; }
+p, h1 { margin: 0; }
+button, input { font: inherit; color: inherit; margin: 0; }
+button { cursor: pointer; touch-action: manipulation; }
+::selection { background: var(--ink); color: var(--sheet); }
+:focus { outline: 3px solid var(--ink); outline-offset: 2px; }
+:focus:not(:focus-visible) { outline: none; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.noscript { padding: 24px; font-size: 20px; }
+
+/*
+ * Page: the bucket takes the height the text does not need, up to full width.
+ * On tall phones the space left over is shared above the joke and below the
+ * date, so the number and its date stay together.
+ */
+.app {
+  display: flex; flex-direction: column;
+  min-height: 100%;
+  max-width: 480px; margin: 0 auto;
+}
+.app::before { content: ""; flex: 1 0 0px; }
+.side { flex: 1 0 auto; display: flex; flex-direction: column; }
+
+/* Bucket */
+.bucket {
+  flex: 1000 0 auto;
+  display: flex; flex-direction: column;
+  width: 100%; min-height: 250px; max-height: calc(60px + 113vw);
+  overflow: hidden; /* a tilting duck must not widen the page */
+  padding: 0 10px; border: 0; background: none;
+  text-align: center;
+}
+.bucket:focus { outline-offset: -6px; border-radius: 20px; }
+/* The joke is a speech bubble */
+.joke {
+  flex: none;
+  display: flex; align-items: center; justify-content: center;
+  min-height: 56px; padding: 6px 6px 8px;
+  padding-top: calc(6px + env(safe-area-inset-top, 0px));
+}
+.bubble {
+  position: relative; padding: 6px 16px;
+  border: 3px solid var(--ink); border-radius: 20px;
+  background: #fff;
+  font-size: 16px; font-weight: 700; line-height: 1.2;
+}
+.bubble::after {
+  content: ""; position: absolute; left: 50%; bottom: -9px;
+  width: 15px; height: 15px; margin-left: -8px;
+  border: solid var(--ink); border-width: 0 3px 3px 0;
+  background: #fff; transform: rotate(45deg);
+}
+.art { position: relative; flex: 1 1 auto; min-height: 0; display: block; }
+
+/* Back of the bucket, duck, front of the bucket. See bucket.js. */
+.scene { position: absolute; display: block; }
+.scene svg {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  overflow: visible; stroke-linecap: round; stroke-linejoin: round;
+}
+.actor { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.low .actor { z-index: 1; }
+
+/* Lettering drawn by letters.js */
+.word { height: .95em; vertical-align: -.2em; overflow: visible; fill: currentColor; }
+
+/* Date */
+.when { padding: 4px 12px 14px; text-align: center; }
+.unit { font-size: 18px; font-weight: 700; line-height: 1.25; }
+.date { font-size: 50px; line-height: 1.06; }
+.date .word {
+  fill: #fff; stroke: var(--ink); stroke-width: 28; stroke-linejoin: round;
+  paint-order: stroke;
+}
+.moved {
+  display: inline-block; margin-top: 6px; padding: 2px 12px;
+  border: 2.5px solid var(--ink); border-radius: 16px; background: #fff;
+  font-size: 15px; font-weight: 700;
+}
+.notice { padding: 0 24px 12px; font-size: 14px; text-align: center; }
+
+/* Money: a sticker card near the bottom edge */
+.money {
+  position: relative;
+  margin: auto 10px 14px;
+  margin-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  padding: 8px 10px 8px 14px;
+  border: 3px solid var(--ink); border-radius: 20px;
+  background: var(--sheet); box-shadow: 0 5px 0 var(--ink);
+}
+/* Nothing entered yet: one small text link, no card */
+.money.closed {
+  margin-bottom: 4px;
+  margin-bottom: calc(4px + env(safe-area-inset-bottom, 0px));
+  padding: 0; border-color: transparent;
+  background: none; box-shadow: none; text-align: center;
+}
+.link {
+  min-height: 44px; padding: 0 16px;
+  border: 0; background: none; font-size: 15px; text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* The form is a small bucket: a red lip with two pins, and the field inside */
+.money.open { margin-top: auto; margin-left: 18px; margin-right: 18px; padding: 0 12px 12px; border-top: 0; border-radius: 0 0 26px 26px; }
+.form-top {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  top: -7px; height: 44px; margin: 0 -23px 0;
+  border: 3px solid var(--ink); border-radius: 22px;
+  background: var(--red);
+}
+.form-top::before {
+  content: ""; position: absolute; left: 11px; top: 50%;
+  width: 20px; height: 20px; margin-top: -10px;
+  border: 3px solid var(--ink); border-radius: 50%; background: var(--yellow);
+}
+.form-top label { font-size: 21px; line-height: 1; }
+.close {
+  position: absolute; right: -3px; top: -3px;
+  width: 44px; height: 44px; padding: 0;
+  border: 3px solid var(--ink); border-radius: 50%; background: var(--yellow);
+}
+.close svg { display: block; margin: 0 auto; }
+.close path { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
+
+/* Under 50 THB a day: a red card with a warning sign */
+.money.tight { background: var(--error); color: #fff; }
+.warning { display: none; flex: none; margin-right: 8px; }
+.tight .warning { display: block; }
+.warning .mark { stroke: var(--error); stroke-width: 3.4; stroke-linecap: round; }
+
+.result, .row { display: flex; align-items: center; }
+.result-text { flex: 1 1 auto; min-width: 0; margin-right: 8px; }
+.average { font-size: 18px; line-height: 1.2; overflow-wrap: anywhere; word-wrap: break-word; }
+.from { font-size: 14px; font-weight: 500; }
+
+.field { position: relative; flex: 1 1 auto; min-width: 0; margin-right: 10px; }
+.field input {
+  display: block; width: 100%; height: 50px; padding: 3px 60px 0 14px;
+  border: 3px solid var(--ink); border-radius: 16px;
+  background: #fff; box-shadow: inset 0 4px 0 #d5e3f5;
+  font-size: 20px; font-weight: 700; caret-color: var(--focus);
+  -webkit-appearance: none; appearance: none;
+}
+.field input:focus { outline: 3px solid var(--focus); outline-offset: 0; }
+.field input[aria-invalid="true"] { border-color: var(--error); box-shadow: inset 0 4px 0 #ffd3d6; }
+.thb { position: absolute; right: 16px; top: 2px; line-height: 50px; font-size: 14px; font-weight: 700; }
+
+/* Buttons stand 4px tall and go down when pressed */
+.button {
+  flex: none; min-width: 84px; height: 46px; margin-bottom: 4px; padding: 0 16px;
+  border: 3px solid var(--ink); border-radius: 16px;
+  background: var(--yellow); box-shadow: 0 4px 0 var(--ink);
+  color: var(--ink); font-size: 20px; line-height: 1;
+  -webkit-appearance: none; appearance: none;
+}
+.button.quiet { min-width: 0; padding: 0 12px; background: #fff; font-size: 18px; }
+.button:active { transform: translateY(4px); box-shadow: none; }
+.close:active { transform: scale(.92); }
+.error { color: var(--error); font-size: 15px; font-weight: 700; }
+.error:not(:empty) { margin-top: 6px; }
+@media (hover: hover) {
+  .button:hover, .close:hover { background: #ffe278; }
+  .button.quiet:hover { background: var(--sheet); }
+}
+
+/* Payday: no money sheet, so the bucket and the words grow */
+.payday .date { font-size: 54px; }
+.payday .when { padding-bottom: 24px; }
+
+/* Motion: the duck plays its part once, on opening and on every tap. */
+.move .actor { will-change: transform; }
+.fresh .move .actor { animation: float 2.4s ease-in-out; transform-origin: 35% 30%; }
+.middle .move .actor { animation: peek 1.6s cubic-bezier(.16, 1, .3, 1); }
+.low .move .actor { animation: shiver .9s linear; }
+.payday .move .actor { animation: jump 1.1s cubic-bezier(.3, 0, .3, 1); transform-origin: 40% 30%; }
+@keyframes float {
+  0% { transform: translateY(9%) rotate(0deg); }
+  25% { transform: translateY(-2%) rotate(-5deg); }
+  50% { transform: translateY(1.5%) rotate(4deg); }
+  75% { transform: translateY(-1%) rotate(-2deg); }
+  100% { transform: translateY(0) rotate(0deg); }
+}
+@keyframes peek {
+  0%, 20% { transform: translateY(24%); }
+  70%, 100% { transform: translateY(0); }
+}
+@keyframes shiver {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-.8%); }
+  20%, 40%, 60%, 80% { transform: translateX(.8%); }
+}
+@keyframes jump {
+  0%, 50% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-6%) rotate(-7deg); }
+  75% { transform: translateY(-3%) rotate(6deg); }
+  100% { transform: translateY(0) rotate(0deg); }
+}
+/* The form pops up once. It grows from its bottom edge, so the page never scrolls. */
+.money.open { animation: pop .28s cubic-bezier(.2, .9, .3, 1); transform-origin: 50% 100%; }
+@keyframes pop {
+  0% { transform: scale(.88); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bucket.move .actor, .money.open { animation: none; }
+}
+
+/* Small phones: keep everything on one screen */
+@media (max-height: 599px) and (orientation: portrait) {
+  .bucket { min-height: 210px; }
+  .joke { min-height: 48px; padding-top: 2px; }
+  .bubble { padding: 4px 14px; font-size: 15px; }
+  .date { font-size: 38px; }
+}
+
+/* Bigger screens: the sheet becomes a panel */
+@media (min-width: 480px) { .bucket { max-height: 600px; } }
+@media (min-width: 520px) and (min-height: 600px) {
+  .app { padding: 16px 0 32px; }
+  .money, .money.open { margin-top: 6px; }
+}
+
+/* Phone on its side: bucket left, words right */
+@media (orientation: landscape) and (max-height: 599px) {
+  .app { flex-direction: row; align-items: stretch; max-width: 860px; }
+  .app::before { display: none; }
+  .bucket { flex: 1 1 50%; min-height: 0; max-height: none; }
+  .side { flex: 1 1 50%; min-width: 0; padding: 16px; justify-content: center; }
+  .money, .money.open { margin-top: 6px; }
+}

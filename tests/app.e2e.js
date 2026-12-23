@@ -8,9 +8,12 @@ const JOKES = require('../jokes.js');
 
 const ROOT = path.join(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const deployed = {}; // stands in for files on disk: '/name' -> new text, or null to cut the connection
 const server = http.createServer((req, res) => {
   const name = req.url.split('?')[0].replace(/\/$/, '/index.html');
+  if (deployed[name] === null) { req.socket.destroy(); return; }
   fs.readFile(path.join(ROOT, name), (err, data) => {
+    if (deployed[name]) { data = deployed[name]; }
     res.writeHead(err ? 404 : 200, { 'content-type': TYPES[path.extname(name)] || 'text/plain' });
     res.end(data);
   });
@@ -256,6 +259,51 @@ const server = http.createServer((req, res) => {
     assert.strictEqual(await page.evaluate(() => localStorage.length), 0);
   });
 
+  test('opening preview.html does not replace the saved app', { serviceWorkers: 'allow' }, async (context) => {
+    const page = await context.newPage();
+    await page.goto(url);
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.goto(url + 'preview.html');
+    assert.strictEqual(await page.title(), 'Tang Tak preview');
+    await page.waitForTimeout(500); // time for a wrong copy to be saved
+    await page.goto(url);
+    assert.match(await page.textContent('#summary'), /payday/);
+  });
+
+  test('an update cut halfway keeps the old app, a full one replaces it', { serviceWorkers: 'allow' }, async (context) => {
+    const read = (name) => fs.readFileSync(path.join(ROOT, name), 'utf8');
+    const open = async () => {
+      const page = await context.newPage();
+      await page.goto(url);
+      assert.match(await page.textContent('#summary'), /payday/);
+      return page;
+    };
+    let page = await open();
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.close();
+    try {
+      // New app.js only works with new bucket.js, and bucket.js does not arrive.
+      deployed['/app.js'] = read('app.js').replace('Bucket.back(', 'Bucket.newBack(');
+      deployed['/bucket.js'] = null;
+      page = await open();
+      await page.waitForTimeout(500);
+      await page.close();
+      page = await open();
+      assert.ok(await page.evaluate(() => !!Bucket.back));
+      await page.close();
+
+      deployed['/bucket.js'] = read('bucket.js').replace('back: back', 'newBack: back');
+      page = await open();
+      await page.waitForFunction(async () => /newBack/.test(await (await caches.match('bucket.js')).text()));
+      await page.close();
+      page = await open();
+      assert.ok(await page.evaluate(() => !!Bucket.newBack));
+    } finally {
+      delete deployed['/app.js'];
+      delete deployed['/bucket.js'];
+    }
+  });
+
   test('works offline after the first visit', { serviceWorkers: 'allow' }, async (context) => {
     let page = await context.newPage();
     await page.goto(url);
@@ -269,10 +317,10 @@ const server = http.createServer((req, res) => {
     assert.notStrictEqual(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgba(0, 0, 0, 0)');
   });
 
-  // Four at a time. The offline test cuts server connections, so it runs alone.
-  const offline = jobs.pop();
+  // Four at a time. The last three change what the server does, so they run alone.
+  const alone = jobs.splice(-3);
   await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) { await jobs.shift()(); } }));
-  await offline();
+  for (const job of alone) { await job(); }
 
   await browser.close();
   server.close();

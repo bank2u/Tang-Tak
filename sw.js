@@ -1,17 +1,26 @@
 /*
  * Offline mode. Shows the saved copy at once, then fetches a fresh copy for
  * the next open. Changing a file (such as holidays.js) needs no version bump.
+ * Only the files listed here are handled; preview.html always uses the network.
  */
-var CACHE = 'tangtak-4';
+var CACHE = 'tangtak-5';
 var FILES = [
   './', 'style.css', 'holidays.js', 'payday.js', 'jokes.js', 'letters.js', 'bucket.js', 'app.js',
   'manifest.webmanifest', 'icons/icon-192.png'
 ];
 
+// All or nothing: addAll stores no file unless every file arrived, so an open
+// never mixes old and new code.
+function saveAll() {
+  return caches.open(CACHE).then(function (cache) {
+    return cache.addAll(FILES.map(function (file) {
+      return new Request(file, { cache: 'no-cache' });
+    }));
+  });
+}
+
 self.addEventListener('install', function (event) {
-  event.waitUntil(caches.open(CACHE).then(function (cache) {
-    return cache.addAll(FILES);
-  }).then(function () { return self.skipWaiting(); }));
+  event.waitUntil(saveAll().then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function (event) {
@@ -23,19 +32,17 @@ self.addEventListener('activate', function (event) {
 });
 
 self.addEventListener('fetch', function (event) {
-  var request = event.request;
-  if (request.method !== 'GET' || request.url.indexOf(self.registration.scope) !== 0) { return; }
+  var scope = self.registration.scope;
+  var url = event.request.url.replace(/[?#].*$/, '');
+  if (url === scope + 'index.html') { url = scope; }
+  var isOurs = FILES.some(function (file) { return new URL(file, scope).href === url; });
+  if (event.request.method !== 'GET' || !isOurs) { return; } // such as preview.html
 
-  var key = request.mode === 'navigate' ? self.registration.scope : request.url;
-  var cached = caches.open(CACHE).then(function (cache) { return cache.match(key); });
-  var fresh = fetch(request.url, { cache: 'no-cache' }).then(function (response) {
-    if (!response.ok) { return response; }
-    var copy = response.clone();
-    return caches.open(CACHE).then(function (cache) {
-      return cache.put(key, copy);
-    }).then(function () { return response; });
-  });
+  var cached = caches.open(CACHE).then(function (cache) { return cache.match(url); });
+  event.respondWith(cached.then(function (response) { return response || fetch(event.request); }));
 
-  event.respondWith(cached.then(function (response) { return response || fresh; }));
-  event.waitUntil(fresh['catch'](function () {}));
+  // app.js is the last file the page asks for, so the page is whole by now.
+  if (url === scope + 'app.js') {
+    event.waitUntil(cached.then(saveAll)['catch'](function () {}));
+  }
 });

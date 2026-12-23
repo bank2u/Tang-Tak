@@ -219,10 +219,15 @@ var Bucket = (function () {
 
   function money() {
     var art = fill('M20 100H340V410H20Z', '#ffc52e');
-    var row, col;
+    var row, col, x, y, isOutside, isBehindLip;
     for (row = 0; row < 9; row += 1) {
       for (col = 0; col < 9; col += 1) {
-        art += coin(30 + col * 40 + (row % 2) * 20, 128 + row * 34, 23, (row * 37 + col * 53) % 60 - 30);
+        x = 30 + col * 40 + (row % 2) * 20;
+        y = 128 + row * 34;
+        // Skip coins nobody can see: past the slanted wall, or behind the lip.
+        isOutside = Math.abs(x - 180) - 23 > 146 - (y - 112) * 0.1;
+        isBehindLip = row === 0 && col > 0 && col < 7;
+        if (!isOutside && !isBehindLip) { art += coin(x, y, 23, (row * 37 + col * 53) % 60 - 30); }
       }
     }
     return art;

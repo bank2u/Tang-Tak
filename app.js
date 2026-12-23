@@ -82,12 +82,14 @@
   // The picture takes the space that the text leaves free.
   function fitScene() {
     var art = $('art');
-    var scale = Math.min(art.clientWidth / 360, art.clientHeight / 420);
+    var width = art.clientWidth; // read everything first: a read after a write costs a layout
+    var height = art.clientHeight;
+    var scale = Math.min(width / 360, height / 420);
     var box = $('scene').style;
     box.width = 360 * scale + 'px';
     box.height = 420 * scale + 'px';
-    box.left = (art.clientWidth - 360 * scale) / 2 + 'px';
-    box.top = (art.clientHeight - 420 * scale) / 2 + 'px';
+    box.left = (width - 360 * scale) / 2 + 'px';
+    box.top = (height - 420 * scale) / 2 + 'px';
   }
 
   // Only the duck moves, on its own layer, so the big picture is never redrawn.
@@ -144,6 +146,7 @@
   }
 
   function setError(text) {
+    if ($('error').textContent === text) { return; }
     $('error').textContent = text;
     fitScene();
     $('amount').setAttribute('aria-invalid', text ? 'true' : 'false');
@@ -210,11 +213,10 @@
 
     tellJoke();
     $('bucket').setAttribute('aria-label', LOOKS[state.phase] + '. Tap for another joke.');
-    drawMoney(isTyping);
     show($('app'), true);
+    drawMoney(isTyping);
     document.querySelector('meta[name="theme-color"]').content =
       getComputedStyle(document.body).backgroundColor;
-    fitScene();
     playDuck();
   }
 

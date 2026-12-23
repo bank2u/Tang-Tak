@@ -24,7 +24,7 @@ Opened briefly, many times a month, indoors and outdoors, sometimes offline. The
 ## Capabilities and Constraints
 - Counts in Thailand time (UTC+7) and changes at midnight. Payday itself shows a celebration; the next day starts a new cycle.
 - Shows "Moved from the 25th" when payday moves. If a year has no holiday data, it checks weekends only and says so.
-- Optional balance, hidden behind one button until the user asks for it. An average under 50 THB a day is shown as a warning. Average per day = amount / days from the entry date to payday, rounded down to whole baht. It stays fixed until the user updates it, is stored on the device only, is hidden on payday, and is cleared when a new cycle starts.
+- Optional balance, hidden behind one text link until the user asks for it. An average under 50 THB a day is shown as a warning. Average per day = amount / days from the entry date to payday, rounded down to whole baht. It stays fixed until the user updates it, is stored on the device only, is hidden on payday, and is cleared when a new cycle starts.
 - Works on a 2020 phone. Total size under 200 KB. Fits 360x640 without scrolling.
 - If the device cannot save data or run a PWA, the app still works as a web page.
 - Out of scope for v1: custom payday, several pay cycles, expense tracking, notifications, widgets, image sharing, accounts.
@@ -33,7 +33,7 @@ Opened briefly, many times a month, indoors and outdoors, sometimes offline. The
 ## Brand Commitments
 - Name: Tang Tak (ถังแตก).
 - UI copy in short, simple English.
-- Bucket mascot whose state follows the time left. Pinned state colours: sky blue (over 66%), yellow (34-66%), orange (33% or less), green (payday).
+- A bucket whose water follows the time left, and a rubber duck that shows the mood. Pinned state colours: sky blue (over 66%), yellow (34-66%), orange (33% or less), green (payday).
 - Tapping the bucket changes the joke.
 
 ## Evidence on Hand

@@ -157,6 +157,33 @@ const server = http.createServer((req, res) => {
     assert.notStrictEqual(await text(page, 'joke'), before);
   });
 
+  test('each phase has its own duck, inside the screen', {}, async (context) => {
+    const ducks = [];
+    for (const [date, digits] of [['2026-12-26', 2], ['2027-01-10', 2], ['2026-12-23', 1], ['2026-12-25', 3]]) {
+      const page = await context.newPage();
+      await page.goto(`${url}?today=${date}`);
+      ducks.push(await page.innerHTML('#duck'));
+      assert.strictEqual(await page.locator('#front clipPath[id^=n]').count(), digits, date);
+      await page.locator('#bucket').evaluate((e) => e.classList.remove('move'));
+      const box = await page.locator('#duck').evaluate((svg) => {
+        const all = [...svg.querySelectorAll('path, ellipse, circle')].filter((e) => !e.closest('clipPath') && !e.closest('[clip-path]'));
+        const r = all.map((e) => e.getBoundingClientRect());
+        return { left: Math.min(...r.map((b) => b.left)), right: Math.max(...r.map((b) => b.right)),
+          top: Math.min(...r.map((b) => b.top)) - document.getElementById('joke').getBoundingClientRect().bottom };
+      });
+      assert.ok(box.left >= 0 && box.right <= 360 && box.top >= -8, date + JSON.stringify(box));
+      await page.close();
+    }
+    assert.strictEqual(new Set(ducks).size, 4);
+  });
+
+  test('the bucket shrinks again after the screen gets shorter', {}, async (context) => {
+    const page = await open(context, '2026-12-23T09:00:00');
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.setViewportSize({ width: 360, height: 600 });
+    await page.waitForFunction(() => document.documentElement.scrollHeight <= innerHeight, null, { timeout: 2000 });
+  });
+
   test('no scrolling at 360x640, and targets are 44px or more', {}, async (context) => {
     for (const date of ['2026-12-26', '2027-01-10', '2026-12-23', '2026-12-25', '2027-10-20', '2028-01-04']) {
       const page = await context.newPage();

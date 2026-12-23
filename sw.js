@@ -2,9 +2,9 @@
  * Offline mode. Shows the saved copy at once, then fetches a fresh copy for
  * the next open. Changing a file (such as holidays.js) needs no version bump.
  */
-var CACHE = 'tangtak-1';
+var CACHE = 'tangtak-2';
 var FILES = [
-  './', 'style.css', 'holidays.js', 'payday.js', 'app.js',
+  './', 'style.css', 'holidays.js', 'payday.js', 'bucket.js', 'app.js',
   'manifest.webmanifest', 'icons/icon-192.png'
 ];
 

@@ -28,6 +28,7 @@ A year with no list is checked for weekends only, and the app says so. The lists
 | File | What it does |
 |---|---|
 | `index.html`, `style.css`, `app.js` | The screen |
+| `bucket.js` | Draws the bucket, the number and the duck |
 | `payday.js` | Date and money rules |
 | `holidays.js` | Bank holidays by year |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Install and offline mode |

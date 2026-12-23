@@ -1,0 +1,201 @@
+/* Written for 2020 phones: no flex gap, no aspect-ratio, no dvh. */
+:root {
+  --ink: #0f2340;
+  --ground: #7bcbf3;
+  --ground-deep: #5bb3e0;
+  --sheet: #e2f4fd;
+  --water: #3aa5ea;
+  --water-back: #8fcdf4;
+  --plastic: #f7fbfe;
+  --rim: #1c55ab;
+  --coin: #ffc928;
+  --coin-ring: #b26a00;
+  --error: #a3122a;
+}
+.middle { --ground: #ffd43b; --ground-deep: #eab916; --sheet: #fff3c4; }
+.low { --ground: #ff9b45; --ground-deep: #e87f25; --sheet: #ffe6cf; }
+.payday { --ground: #5fd48c; --ground-deep: #41b871; --sheet: #dcf7e6; }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 16px/1.35 -apple-system, BlinkMacSystemFont, Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] { display: none !important; }
+p, h1 { margin: 0; }
+button, input { font: inherit; color: inherit; margin: 0; }
+button { cursor: pointer; touch-action: manipulation; }
+::selection { background: var(--ink); color: var(--sheet); }
+:focus { outline: 3px solid var(--ink); outline-offset: 2px; }
+:focus:not(:focus-visible) { outline: none; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.noscript { padding: 24px; font-size: 20px; }
+
+/*
+ * Page: the bucket takes the height the text does not need, up to full width.
+ * On tall phones the space left over is shared above the joke and below the
+ * date, so the number and its date stay together.
+ */
+.app {
+  display: flex; flex-direction: column;
+  min-height: 100%;
+  max-width: 480px; margin: 0 auto;
+}
+.app::before { content: ""; flex: 1 0 0px; }
+.side { flex: 1 0 auto; display: flex; flex-direction: column; }
+
+/* Bucket */
+.bucket {
+  flex: 1000 0 auto;
+  display: flex; flex-direction: column;
+  width: 100%; min-height: 250px; max-height: calc(56px + 106vw);
+  padding: 0 10px; border: 0; background: none;
+  text-align: center;
+}
+.bucket:focus { outline-offset: -6px; border-radius: 20px; }
+.joke {
+  flex: none;
+  display: flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 8px 6px 0;
+  padding-top: calc(8px + env(safe-area-inset-top, 0px));
+  font-size: 17px; font-weight: 600; line-height: 1.25;
+}
+.again { flex: none; margin-left: 8px; }
+.art { position: relative; flex: 1 1 auto; display: block; }
+.art svg {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  overflow: visible;
+}
+.bucket:active .art svg { transform: scale(.985); }
+
+.shadow { fill: var(--ground-deep); }
+.puddle { fill: var(--water); }
+.handle { fill: none; stroke: var(--rim); stroke-width: 10; stroke-linecap: round; }
+.body { fill: var(--plastic); }
+.rim { fill: var(--rim); }
+.back { fill: var(--water-back); }
+.front { fill: var(--water); }
+.ticks { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; opacity: .45; }
+.crack { fill: none; stroke: var(--ink); stroke-width: 4.5; stroke-linejoin: round; stroke-linecap: round; }
+.leak { fill: none; stroke: var(--water); stroke-width: 9; stroke-linecap: round; }
+.number, .face { fill: var(--ink); }
+.line { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.coins circle { fill: var(--coin); stroke: var(--coin-ring); stroke-width: 3; }
+.coins .ring { fill: none; }
+
+.only-fresh, .only-middle, .only-low, .only-payday, .low .whole { display: none; }
+.fresh .only-fresh, .middle .only-middle, .low .only-low, .payday .only-payday { display: inline; }
+
+/* Date */
+.when { padding: 6px 16px 12px; text-align: center; }
+.unit { font-size: 18px; font-weight: 600; line-height: 1.25; }
+.date { font-size: 32px; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; }
+.moved {
+  display: inline-block; margin-top: 6px; padding: 3px 12px;
+  border-radius: 14px; background: var(--sheet);
+  font-size: 15px; font-weight: 600;
+}
+.notice { padding: 0 24px 12px; font-size: 14px; text-align: center; }
+
+/* Money: a quiet sheet at the bottom edge */
+.money {
+  margin-top: auto;
+  padding: 12px 16px 14px;
+  padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  border-radius: 22px 22px 0 0;
+  background: var(--sheet);
+}
+.result, .row, .form-top { display: flex; align-items: center; }
+.result-text { flex: 1 1 auto; min-width: 0; margin-right: 12px; }
+.average { font-size: 19px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; word-wrap: break-word; }
+.from { font-size: 14px; }
+.form-top { justify-content: space-between; min-height: 28px; }
+.form-top label { font-size: 15px; font-weight: 600; }
+#optional { font-weight: 400; }
+.link {
+  min-height: 44px; margin: -8px -8px -8px 0; padding: 0 8px;
+  border: 0; background: none; font-size: 15px; text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.row { margin-top: 4px; }
+.field { position: relative; flex: 1 1 auto; min-width: 0; margin-right: 10px; }
+.field input {
+  display: block; width: 100%; height: 48px; padding: 0 56px 0 14px;
+  border: 2px solid var(--ink); border-radius: 12px;
+  background: #fff; font-size: 18px; caret-color: var(--rim);
+  -webkit-appearance: none; appearance: none;
+}
+.field input[aria-invalid="true"] { border-color: var(--error); }
+.thb { position: absolute; right: 14px; top: 0; line-height: 48px; font-size: 14px; }
+.button {
+  flex: none; min-width: 88px; height: 48px; padding: 0 18px;
+  border: 2px solid var(--ink); border-radius: 12px;
+  background: var(--ink); color: #fff; font-weight: 700;
+  -webkit-appearance: none; appearance: none;
+}
+.button.quiet { background: transparent; color: var(--ink); }
+.button:active { opacity: .8; }
+.error { color: var(--error); font-size: 15px; font-weight: 600; }
+.error:not(:empty) { margin-top: 6px; }
+@media (hover: hover) {
+  .button:hover { background: #1f3d69; }
+  .button.quiet:hover { background: var(--ground); }
+}
+
+/* Payday: no money sheet, so the bucket and the words grow */
+.payday .date { font-size: 38px; }
+.payday .when { padding-bottom: 24px; }
+
+/* Motion: yesterday's water drains to today's level, once per open. */
+.level { transition: transform .9s cubic-bezier(.16, 1, .3, 1); }
+.move .front { animation: slosh 1.3s cubic-bezier(.16, 1, .3, 1); }
+.move .back { animation: slosh 1.5s cubic-bezier(.16, 1, .3, 1) reverse; }
+.move .coins g { animation: hop .7s cubic-bezier(.16, 1, .3, 1); }
+.move .coins g:nth-child(2) { animation-duration: .95s; }
+.move .coins g:nth-child(3) { animation-duration: .8s; }
+@keyframes slosh {
+  from { transform: translateX(-80px); }
+  to { transform: translateX(0); }
+}
+@keyframes hop {
+  0% { transform: translateY(24px); }
+  45% { transform: translateY(-26px); }
+  100% { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .level { transition: none; }
+  .move .front, .move .back, .move .coins g { animation: none; }
+  .bucket:active .art svg { transform: none; }
+}
+
+/* Small phones: keep everything on one screen */
+@media (max-height: 599px) and (orientation: portrait) {
+  .bucket { min-height: 210px; }
+  .joke { min-height: 40px; font-size: 16px; }
+  .date { font-size: 27px; }
+}
+
+/* Bigger screens: the sheet becomes a panel */
+@media (min-width: 480px) { .bucket { max-height: 560px; } }
+@media (min-width: 520px) and (min-height: 600px) {
+  .app { padding: 16px 0 32px; }
+  .money { margin-top: 0; border-radius: 22px; }
+}
+
+/* Phone on its side: bucket left, words right */
+@media (orientation: landscape) and (max-height: 599px) {
+  .app { flex-direction: row; align-items: stretch; max-width: 860px; }
+  .app::before { display: none; }
+  .bucket { flex: 1 1 50%; min-height: 0; max-height: none; }
+  .side { flex: 1 1 50%; min-width: 0; padding: 16px; justify-content: center; }
+  .money { margin-top: 0; border-radius: 22px; padding-bottom: 14px; }
+}

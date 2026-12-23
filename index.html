@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tang Tak: days to payday</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="How many days until payday on the 25th.">
+<meta name="theme-color" content="#7bcbf3">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tang Tak">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="fresh">
+<main id="app" class="app" hidden>
+
+  <h1 id="summary" class="sr-only"></h1>
+
+  <button id="bucket" class="bucket" type="button">
+    <span class="joke"><span id="joke" aria-live="polite"></span><svg class="again" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><path d="M16 10a6 6 0 1 1-1.9-4.4M16.2 2.6v3.9h-3.9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <span class="art">
+      <svg viewBox="8 -14 324 350" aria-hidden="true" focusable="false">
+        <defs>
+          <clipPath id="inside"><path d="M26 80H314L279 300Q276 318 258 318H82Q64 318 61 300Z"/></clipPath>
+        </defs>
+        <ellipse class="shadow" cx="170" cy="320" rx="138" ry="11"/>
+        <ellipse class="puddle only-low" cx="236" cy="320" rx="88" ry="10"/>
+        <path class="handle whole" d="M28 72C44 -8 296 -8 312 72"/>
+        <path class="handle only-low" transform="rotate(-7 28 72)" d="M28 72C44 -8 296 -8 312 72"/>
+        <g class="coins only-payday">
+          <g><circle cx="84" cy="58" r="21"/><circle class="ring" cx="84" cy="58" r="13"/></g>
+          <g><circle cx="136" cy="50" r="21"/><circle class="ring" cx="136" cy="50" r="13"/></g>
+          <g><circle cx="196" cy="54" r="21"/><circle class="ring" cx="196" cy="54" r="13"/></g>
+          <g><circle cx="250" cy="57" r="21"/><circle class="ring" cx="250" cy="57" r="13"/></g>
+        </g>
+        <path class="body" d="M26 80H314L279 300Q276 318 258 318H82Q64 318 61 300Z"/>
+        <g clip-path="url(#inside)">
+          <g id="level" class="level">
+            <path class="wave back" d="M-120 0q20 -9 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0V260H-120Z"/>
+            <path class="wave front" d="M-100 4q20 -9 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0V260H-100Z"/>
+          </g>
+          <g id="ticks" class="ticks"></g>
+        </g>
+        <g class="only-low">
+          <path class="leak" d="M283 212q9 34 -6 62t-8 44"/>
+          <path class="crack" d="M296 84L283 106L298 126L282 150L294 172L280 194L285 214M282 150L272 158M298 126L306 131"/>
+        </g>
+        <rect class="rim" x="12" y="66" width="316" height="22" rx="11"/>
+        <g id="number" class="number"></g>
+        <g class="face">
+          <g class="only-fresh">
+            <circle cx="146" cy="276" r="6.5"/><circle cx="194" cy="276" r="6.5"/>
+            <path class="line" d="M154 288Q170 304 186 288"/>
+          </g>
+          <g class="only-middle">
+            <circle cx="146" cy="278" r="6.5"/><circle cx="194" cy="278" r="6.5"/>
+            <path class="line" d="M157 294H183"/>
+          </g>
+          <g class="only-low">
+            <circle cx="146" cy="280" r="6.5"/><circle cx="194" cy="280" r="6.5"/>
+            <path class="line" d="M156 303Q170 288 184 303M136 270L150 264M204 270L190 264"/>
+          </g>
+          <g class="only-payday">
+            <path class="line" d="M118 238Q130 220 142 238M198 238Q210 220 222 238"/>
+            <path d="M140 250H200Q196 288 170 288Q144 288 140 250Z"/>
+          </g>
+        </g>
+      </svg>
+    </span>
+  </button>
+
+  <div class="side">
+    <div class="when" aria-hidden="true">
+      <p id="unit" class="unit"></p>
+      <p id="date" class="date"></p>
+      <p id="moved" class="moved" hidden>Moved from the 25th</p>
+    </div>
+    <p id="notice" class="notice" hidden></p>
+
+    <section id="money" class="money" aria-label="Money left">
+      <div id="result" class="result" hidden>
+        <div class="result-text">
+          <p id="average" class="average"></p>
+          <p id="from" class="from"></p>
+        </div>
+        <button id="update" class="button quiet" type="button">Update</button>
+      </div>
+      <form id="form" novalidate hidden>
+        <div class="form-top">
+          <label for="amount">Money left <span id="optional">(optional)</span></label>
+          <button id="cancel" class="link" type="button" hidden>Cancel</button>
+        </div>
+        <div class="row">
+          <span class="field">
+            <input id="amount" type="text" inputmode="decimal" autocomplete="off" maxlength="14" aria-describedby="error">
+            <span class="thb" aria-hidden="true">THB</span>
+          </span>
+          <button class="button" type="submit">Save</button>
+        </div>
+        <p id="error" class="error" role="alert"></p>
+      </form>
+    </section>
+  </div>
+</main>
+<noscript><p class="noscript">Turn on JavaScript to see how many days are left.</p></noscript>
+<script src="holidays.js"></script>
+<script src="payday.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

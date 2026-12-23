@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Tang Tak preview</title>
+<meta name="claude:search" content="Interactive preview of Tang Tak, a payday countdown app with a bucket mascot. Pick a date to see the app on that day in a 360 by 640 phone screen: just paid, mid cycle, almost broke, payday, and paydays moved by bank holidays.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#0f2340;color:#fff;font:16px/1.6 -apple-system,BlinkMacSystemFont,Roboto,"Noto Sans Thai","Segoe UI",sans-serif}
+main{max-width:920px;margin:0 auto;padding:32px 16px 48px;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.text{flex:1 1 340px;max-width:440px;margin:0 24px 28px}
+h1{margin:0 0 8px;font-size:34px;line-height:1.2}
+p{margin:0 0 20px;color:#d3e2f2}
+button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;margin:0 0 8px;padding:8px 16px;border:2px solid #45628a;border-radius:12px;background:none;color:#fff;font:inherit;text-align:left;cursor:pointer}
+button span{color:#d3e2f2;font-size:14px;margin-left:12px;text-align:right}
+button[aria-pressed=true]{background:#ffd43b;border-color:#ffd43b;color:#0f2340;font-weight:700}
+button[aria-pressed=true] span{color:#0f2340;font-weight:400}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+iframe{flex:none;display:block;width:360px;max-width:100%;height:640px;border:0;border-radius:28px;background:#7bcbf3}
+.note{margin:16px 0 0;font-size:14px}
+@media(max-width:800px){iframe{order:-1;margin-bottom:28px}.text{margin:0}}
+</style>
+</head>
+<body>
+<main>
+  <div class="text">
+    <h1>Tang Tak</h1>
+    <p>เลือกวันเพื่อดูแอปของวันนั้น ในจอขนาด 360×640</p>
+    <div id="days"></div>
+    <p class="note">ลองกรอก 1,000 ในวันที่ 23 ธ.ค. แล้วกดวันที่ 24, 25 และ 26 ตามลำดับ ยอดในหน้านี้แยกจากยอดจริงในแอป</p>
+  </div>
+  <iframe id="phone" title="Tang Tak app"></iframe>
+</main>
+<script>
+{
+  const APP = 'index.html';
+  const DAYS = [
+    ['2026-12-26', '26 Dec 2026', 'เงินเพิ่งออก'],
+    ['2027-01-10', '10 Jan 2027', 'กลางรอบ'],
+    ['2026-12-23', '23 Dec 2026', 'ใกล้ถังแตก'],
+    ['2026-12-24', '24 Dec 2026', 'เหลือ 1 วัน'],
+    ['2026-12-25', '25 Dec 2026', 'วันเงินออก'],
+    ['2027-04-20', '20 Apr 2027', 'เลื่อนเพราะวันอาทิตย์'],
+    ['2027-10-20', '20 Oct 2027', 'เลื่อนเพราะวันหยุดชดเชย'],
+    ['2028-01-04', '4 Jan 2028', 'ยังไม่มีข้อมูลวันหยุด']
+  ];
+  const list = document.getElementById('days');
+  const pick = (day) => {
+    const old = document.getElementById('phone');
+    const phone = old.cloneNode();
+    phone.src = APP + '#today=' + day;
+    old.replaceWith(phone);
+    for (const b of list.children) b.setAttribute('aria-pressed', b.id === 'd' + day);
+  };
+  list.innerHTML = DAYS.map((d) => `<button type="button" id="d${d[0]}">${d[1]}<span>${d[2]}</span></button>`).join('');
+  list.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pick(b.id.slice(1)); });
+  pick('2026-12-23');
+}
+</script>
+</body>
+</html>

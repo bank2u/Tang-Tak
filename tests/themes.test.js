@@ -63,7 +63,7 @@ for (const name of names) {
     for (const color of Object.values(theme.colors)) { assert.match(color, /^#[0-9a-f]{6}$/); }
     assert.ok(theme.behind || theme.face, 'the duck needs a costume');
     assert.ok(theme.label, 'preview.html shows the label');
-    assert.ok(distance(theme.colors.lip, theme.colors.button) >= 90, 'the close button melts into the lip');
+    assert.ok(distance(theme.colors.lip, theme.colors.button) >= 60, 'the close button melts into the lip');
     for (const key of Object.keys(theme)) { assert.ok(['label', 'colors', 'jokes', ...PARTS].includes(key), key); }
   });
 

@@ -144,6 +144,20 @@
     box.top = (height - 420 * scale) / 2 + 'px';
   }
 
+  // A phone keyboard covers the page (iOS, new Android) or makes it shorter (old
+  // Android). Either way the app moves into the part that can still be seen.
+  function fitView() {
+    var view = window.visualViewport;
+    var height = view ? view.height : window.innerHeight;
+    var isZoomed = !!view && view.scale > 1.05;
+    var isTyping = document.activeElement === $('amount') && !isZoomed && height < screen.height * 0.72;
+    var app = $('app').style;
+    document.documentElement.classList[isTyping ? 'add' : 'remove']('typing');
+    app.height = isTyping ? height + 'px' : '';
+    app.top = isTyping ? (view ? view.pageTop : window.pageYOffset) + 'px' : '';
+    fitScene();
+  }
+
   // Only the duck moves, on its own layer, so the big picture is never redrawn.
   function playDuck() {
     var el = $('bucket');
@@ -194,7 +208,7 @@
         Payday.shortDate(balance.day) + (savedToDevice ? '' : '. Not saved on this device.');
     }
     $('money').className = 'money' + (isOpen ? ' open' : isTight ? ' tight' : hasBalance ? '' : ' closed');
-    fitScene();
+    fitView();
   }
 
   function setError(text) {
@@ -311,7 +325,13 @@
     if (!document.hidden) { wake(); }
   });
   window.addEventListener('pageshow', wake);
-  window.addEventListener('resize', fitScene);
+  window.addEventListener('resize', fitView);
+  // Not on blur: a tap on Save blurs the field first, and the button must not move away.
+  $('amount').addEventListener('focus', fitView);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', fitView);
+    window.visualViewport.addEventListener('scroll', fitView);
+  }
 
   Array.prototype.forEach.call(document.querySelectorAll('[data-letters]'), function (el) {
     draw(el, el.textContent);

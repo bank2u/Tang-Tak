@@ -113,6 +113,7 @@ Soft and thick, like a sticker. Outlines are 4 to 6 units wide in the 360x420 sc
 The duck floats, peeks, shivers or jumps once on opening and once per tap. Only its layer moves, by `transform`, so an old phone never redraws the picture. The money form grows up once from its bottom edge when opened. Nothing loops, and reduced motion turns it all off.
 
 ## Do's and Don'ts
+- **Do** keep the number, the field and Save visible above an open keyboard: only the bucket and the form stay (`.typing` in `style.css`).
 - **Do** check every change at 360x640 with "Moved from the 25th" and an error both showing.
 - **Do** put any new feeling into the duck, never on the bucket.
 - **Do** keep jokes about the bucket or the duck, 34 characters or fewer.

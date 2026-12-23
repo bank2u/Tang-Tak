@@ -274,6 +274,53 @@ const server = http.createServer(async (req, res) => {
     }
   });
 
+  // Chromium here has no keyboard, so this plays the two things phones do: make the
+  // page shorter (old Android), or cover it and slide the page up (iOS, new Android).
+  test('with the keyboard open the day, the typed amount and Save can all be seen', { reducedMotion: 'reduce' }, async (context) => {
+    await context.addInitScript(() => {
+      const kept = { height: 0, top: 0 };
+      const view = new EventTarget();
+      Object.defineProperties(view, {
+        height: { get: () => kept.height || innerHeight }, scale: { value: 1 }, pageTop: { get: () => kept.top + scrollY },
+      });
+      Object.defineProperty(window, 'visualViewport', { value: view });
+      window.keyboard = (height, top) => { Object.assign(kept, { height, top }); view.dispatchEvent(new Event('resize')); view.dispatchEvent(new Event('scroll')); };
+    });
+    for (const [width, height, seen] of [[360, 640, 350], [390, 664, 364], [320, 568, 315], [740, 360, 170]]) {
+      for (const slide of [null, 0, 70]) { // null: the page gets shorter
+        const page = await context.newPage();
+        await page.addInitScript((h) => Object.defineProperty(screen, 'height', { value: h }), Math.round(height * 1.2));
+        await page.setViewportSize({ width, height });
+        await page.goto(`${url}?today=2027-04-10`); // "Moved from the 25th" is the tallest page
+        await page.click('#add');
+        const keyboard = async (open) => {
+          if (slide === null) { await page.setViewportSize({ width, height: open ? seen : height }); }
+          else { await page.evaluate(([h, top]) => window.keyboard(h, top), open ? [seen, slide] : [0, 0]); }
+        };
+        const label = `${width}x${height} ${slide}`;
+        await keyboard(true);
+        await page.type('#amount', '1234567'); // with the error under it
+        await page.waitForFunction(() => document.documentElement.classList.contains('typing'));
+        const box = await page.evaluate(() => {
+          const of = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width, height: r.height }; };
+          const field = document.getElementById('amount');
+          return { parts: ['#scene', '#amount', '[type=submit]', '#error'].map(of), fitsText: field.scrollWidth <= field.clientWidth };
+        });
+        for (const part of box.parts) {
+          assert.ok(part.top >= (slide || 0) - 1 && part.bottom <= (slide || 0) + seen + 1 && part.left >= 0 && part.right <= width, label + JSON.stringify(part));
+        }
+        assert.ok(box.parts[0].height >= 140, label + ' the bucket is too small to read');
+        assert.ok(box.fitsText, label + ' the typed amount is cut');
+        await page.fill('#amount', '1500');
+        await page.click('[type=submit]');
+        await keyboard(false);
+        assert.match(await text(page, 'average'), /THB\/day/, label);
+        assert.ok(await page.evaluate(() => !document.documentElement.classList.contains('typing') && !document.getElementById('app').style.height), label);
+        await page.close();
+      }
+    }
+  });
+
   test('the bucket stays still when the money form opens on a tall phone', { viewport: { width: 390, height: 844 } }, async (context) => {
     for (const date of ['2026-12-26', '2027-10-20']) { // the second one has "Moved from the 25th"
       const page = await context.newPage();

@@ -3,9 +3,10 @@
  * the next open. Changing a file (such as holidays.js) needs no version bump.
  * Only the files listed here are handled; preview.html always uses the network.
  */
-var CACHE = 'tangtak-5';
+var CACHE = 'tangtak-6';
 var FILES = [
-  './', 'style.css', 'holidays.js', 'payday.js', 'jokes.js', 'letters.js', 'bucket.js', 'app.js',
+  './', 'style.css', 'holidays.js', 'payday.js', 'jokes.js', 'themes.js', 'letters.js', 'bucket.js',
+  'app.js',
   'manifest.webmanifest', 'icons/icon-192.png'
 ];
 

@@ -5,6 +5,7 @@ const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const JOKES = require('../jokes.js');
+const Themes = require('../themes.js');
 
 const ROOT = path.join(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
@@ -160,12 +161,13 @@ const server = http.createServer((req, res) => {
 
   test('tapping the bucket changes the joke', {}, async (context) => {
     const page = await open(context, '2026-12-23T09:00:00');
+    const all = JOKES.low.concat(Themes.forCycle('2026-12').jokes);
     const told = [await text(page, 'joke')];
-    for (let i = 1; i <= JOKES.low.length; i++) {
+    for (let i = 1; i <= all.length; i++) {
       await page.tap('#bucket');
       told.push(await text(page, 'joke'));
     }
-    assert.deepStrictEqual(told.slice(0, -1).sort(), JOKES.low.slice().sort()); // each one once
+    assert.deepStrictEqual(told.slice(0, -1).sort(), all.slice().sort()); // each one once
     assert.notStrictEqual(told[told.length - 1], told[told.length - 2]);
   });
 
@@ -196,6 +198,66 @@ const server = http.createServer((req, res) => {
     await page.waitForFunction(() => document.documentElement.scrollHeight <= innerHeight, null, { timeout: 2000 });
   });
 
+  test('a theme dresses the picture but leaves the number, the water and the page colour alone', {}, async (context) => {
+    const look = async (day, theme) => {
+      const page = await context.newPage();
+      await page.goto(`${url}?today=${day}&theme=${theme}`);
+      const seen = await page.evaluate(() => {
+        const shapes = [...document.querySelectorAll('#duck path, #duck ellipse, #duck circle')]
+          .filter((e) => !e.closest('clipPath') && !e.closest('[clip-path]')).map((e) => e.getBoundingClientRect());
+        return {
+          page: getComputedStyle(document.body).backgroundColor,
+          summary: document.getElementById('summary').textContent,
+          front: document.getElementById('front').innerHTML,
+          duck: document.getElementById('duck').innerHTML,
+          left: Math.min(...shapes.map((r) => r.left)), right: Math.max(...shapes.map((r) => r.right)),
+        };
+      });
+      await page.close();
+      return seen;
+    };
+    // The bucket may be repainted, so compare its front without the six paint colours.
+    const shape = (front, theme) => Object.entries(theme.colors).reduce((art, [, color]) => art.split(color).join('*'), front);
+    const blue = { colors: { a: '#5f97ff', b: '#ff4f64', c: '#ffb3bd', d: '#ffd43b' } };
+    for (const day of ['2027-05-27', '2027-06-10', '2027-06-20', '2027-06-25']) { // no bonus in this cycle
+      const plain = await look(day, 'plain');
+      for (const [name, theme] of Object.entries(Themes.LIST)) {
+        const dressed = await look(day, name);
+        assert.strictEqual(dressed.page, plain.page, name + day);
+        assert.strictEqual(dressed.summary, plain.summary, name + day);
+        assert.strictEqual(shape(shape(dressed.front, theme), blue), shape(shape(plain.front, theme), blue), name + day);
+        assert.notStrictEqual(dressed.duck, plain.duck, name + day);
+        assert.ok(dressed.left >= 0 && dressed.right <= 360, name + day + ' duck leaves the screen');
+      }
+    }
+  });
+
+  test('the calendar picks the theme, and the bonus shows in December and January only', {}, async (context) => {
+    for (const [day, name, bonus] of [['2026-12-23', 'christmas', true], ['2026-12-26', 'newyear', true], ['2027-04-13', 'songkran', false], ['2027-06-10', null, false]]) {
+      const page = await open(context, day + 'T09:00:00');
+      const lip = await page.evaluate(() => document.documentElement.style.getPropertyValue('--lip'));
+      assert.strictEqual(lip, name ? Themes.LIST[name].colors.lip : '', day);
+      const drawn = await page.evaluate(() => document.getElementById('back').innerHTML.includes(Letters.outline('BONUS').path));
+      assert.strictEqual(drawn, bonus, day);
+      await page.close();
+    }
+  });
+
+  test('the bucket stays still when the money form opens on a tall phone', { viewport: { width: 390, height: 844 } }, async (context) => {
+    for (const date of ['2026-12-26', '2027-10-20']) { // the second one has "Moved from the 25th"
+      const page = await context.newPage();
+      await page.goto(`${url}?today=${date}`);
+      const top = () => page.evaluate(() => Math.round(document.getElementById('scene').getBoundingClientRect().top));
+      const before = await top();
+      await page.click('#add');
+      assert.strictEqual(await top(), before, date + ' form');
+      await page.fill('#amount', '80');
+      await page.click('[type=submit]');
+      assert.strictEqual(await top(), before, date + ' saved');
+      await page.close();
+    }
+  });
+
   test('lettering stays readable as text, and Cancel closes the form', {}, async (context) => {
     const page = await open(context, '2026-12-23T09:00:00');
     assert.strictEqual(await page.locator('#date .sr-only').textContent(), 'Fri 25 Dec');
@@ -212,7 +274,7 @@ const server = http.createServer((req, res) => {
     const long = await page.evaluate(() => {
       const el = document.getElementById('joke');
       const height = el.offsetHeight;
-      return [].concat(JOKES.fresh, JOKES.middle, JOKES.low, JOKES.payday)
+      return [].concat(JOKES.fresh, JOKES.middle, JOKES.low, JOKES.payday, Themes.BONUS.jokes, ...Object.values(Themes.LIST).map((t) => t.jokes))
         .filter((joke) => { el.textContent = joke; return el.offsetHeight > height; });
     });
     assert.deepStrictEqual(long, []);

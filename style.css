@@ -3,11 +3,13 @@
   --ink: #14264a;
   --ground: #8ad4f8;
   --sheet: #e2f4fd;
-  --yellow: #ffd43b;
-  --red: #ff4f64;
+  --lip: #ff4f64;     /* themes.js may change --lip and --button */
+  --button: #ffd43b;
   --focus: #2553d9;
   --error: #a3122a;
+  --gutter: 20px; /* free space at the left and right edge of the screen */
 }
+@media (max-width: 359px) { :root { --gutter: 14px; } }
 .middle { --ground: #ffd43b; --sheet: #fff3c4; }
 .low { --ground: #ffa14d; --sheet: #ffe6cf; }
 .payday { --ground: #5fd48c; --sheet: #dcf7e6; }
@@ -47,7 +49,15 @@ button { cursor: pointer; touch-action: manipulation; }
   max-width: 480px; margin: 0 auto;
 }
 .app::before { content: ""; flex: 1 0 0px; }
-.side { flex: 1 0 auto; display: flex; flex-direction: column; }
+/* A fixed basis, not the content height: opening the form then uses the free
+   space below the date, and the bucket above does not jump. Tall phones keep
+   more room, and .extra (one more line under the date) keeps the most. */
+.side { flex: 1 0 140px; display: flex; flex-direction: column; }
+@media (min-height: 700px) {
+  .side { flex-basis: 165px; }
+  .extra .side { flex-basis: 210px; }
+}
+.payday .side { flex-basis: auto; }
 
 /* Bucket */
 .bucket {
@@ -55,7 +65,7 @@ button { cursor: pointer; touch-action: manipulation; }
   display: flex; flex-direction: column;
   width: 100%; min-height: 250px; max-height: calc(60px + 113vw);
   overflow: hidden; /* a tilting duck must not widen the page */
-  padding: 0 10px; border: 0; background: none;
+  padding: 0 var(--gutter); border: 0; background: none;
   text-align: center;
 }
 .bucket:focus { outline-offset: -6px; border-radius: 20px; }
@@ -73,11 +83,14 @@ button { cursor: pointer; touch-action: manipulation; }
   font-size: 16px; font-weight: 700; line-height: 1.2;
 }
 .bubble::after {
-  content: ""; position: absolute; left: 50%; bottom: -9px;
-  width: 15px; height: 15px; margin-left: -8px;
+  content: ""; position: absolute; bottom: -9px;
+  left: 26px; left: max(20px, calc(50% - 70px)); /* the duck sits on the left */
+  width: 15px; height: 15px;
   border: solid var(--ink); border-width: 0 3px 3px 0;
   background: #fff; transform: rotate(45deg);
 }
+/* Almost broke: the duck stands at the lower right */
+.low .bubble::after { left: auto; right: 26px; right: max(20px, calc(50% - 70px)); }
 .art { position: relative; flex: 1 1 auto; min-height: 0; display: block; }
 
 /* Back of the bucket, duck, front of the bucket. See bucket.js. */
@@ -93,7 +106,7 @@ button { cursor: pointer; touch-action: manipulation; }
 .word { height: .95em; vertical-align: -.2em; overflow: visible; fill: currentColor; }
 
 /* Date */
-.when { padding: 4px 12px 14px; text-align: center; }
+.when { padding: 4px var(--gutter) 14px; text-align: center; }
 .unit { font-size: 18px; font-weight: 700; line-height: 1.25; }
 .date { font-size: 50px; line-height: 1.06; }
 .date .word {
@@ -105,12 +118,12 @@ button { cursor: pointer; touch-action: manipulation; }
   border: 2.5px solid var(--ink); border-radius: 16px; background: #fff;
   font-size: 15px; font-weight: 700;
 }
-.notice { padding: 0 24px 12px; font-size: 14px; text-align: center; }
+.notice { padding: 0 var(--gutter) 12px; font-size: 14px; text-align: center; text-wrap: balance; }
 
 /* Money: a sticker card near the bottom edge */
 .money {
   position: relative;
-  margin: auto 10px 14px;
+  margin: auto var(--gutter) 14px;
   margin-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
   padding: 8px 10px 8px 14px;
   border: 3px solid var(--ink); border-radius: 20px;
@@ -129,24 +142,28 @@ button { cursor: pointer; touch-action: manipulation; }
   text-underline-offset: 3px;
 }
 /* The form is a small bucket: a red lip with two pins, and the field inside */
-.money.open { margin-top: auto; margin-left: 18px; margin-right: 18px; padding: 0 12px 12px; border-top: 0; border-radius: 0 0 26px 26px; }
+.money.open {
+  /* the lip is 8px wider than the card on each side, and it is the lip that meets the gutter */
+  margin-left: calc(var(--gutter) + 8px); margin-right: calc(var(--gutter) + 8px);
+  padding: 0 12px 12px; border-top: 0; border-radius: 0 0 26px 26px;
+}
 .form-top {
   position: relative;
   display: flex; align-items: center; justify-content: center;
   top: -7px; height: 44px; margin: 0 -23px 0;
   border: 3px solid var(--ink); border-radius: 22px;
-  background: var(--red);
+  background: var(--lip);
 }
 .form-top::before {
   content: ""; position: absolute; left: 11px; top: 50%;
   width: 20px; height: 20px; margin-top: -10px;
-  border: 3px solid var(--ink); border-radius: 50%; background: var(--yellow);
+  border: 3px solid var(--ink); border-radius: 50%; background: var(--button);
 }
 .form-top label { font-size: 21px; line-height: 1; }
 .close {
   position: absolute; right: -3px; top: -3px;
   width: 44px; height: 44px; padding: 0;
-  border: 3px solid var(--ink); border-radius: 50%; background: var(--yellow);
+  border: 3px solid var(--ink); border-radius: 50%; background: var(--button);
 }
 .close svg { display: block; margin: 0 auto; }
 .close path { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
@@ -160,7 +177,8 @@ button { cursor: pointer; touch-action: manipulation; }
 .result, .row { display: flex; align-items: center; }
 .result-text { flex: 1 1 auto; min-width: 0; margin-right: 8px; }
 .average { font-size: 18px; line-height: 1.2; overflow-wrap: anywhere; word-wrap: break-word; }
-.from { font-size: 14px; font-weight: 500; }
+.from { font-size: 14px; font-weight: 500; text-wrap: balance; }
+@media (max-width: 379px) { .average { font-size: 17px; } } /* keeps the red card on two lines at 360px */
 
 .field { position: relative; flex: 1 1 auto; min-width: 0; margin-right: 10px; }
 .field input {
@@ -172,13 +190,14 @@ button { cursor: pointer; touch-action: manipulation; }
 }
 .field input:focus { outline: 3px solid var(--focus); outline-offset: 0; }
 .field input[aria-invalid="true"] { border-color: var(--error); box-shadow: inset 0 4px 0 #ffd3d6; }
+.field input[aria-invalid="true"]:focus { outline-color: var(--error); }
 .thb { position: absolute; right: 16px; top: 2px; line-height: 50px; font-size: 14px; font-weight: 700; }
 
 /* Buttons stand 4px tall and go down when pressed */
 .button {
   flex: none; min-width: 84px; height: 46px; margin-bottom: 4px; padding: 0 16px;
   border: 3px solid var(--ink); border-radius: 16px;
-  background: var(--yellow); box-shadow: 0 4px 0 var(--ink);
+  background: var(--button); box-shadow: 0 4px 0 var(--ink);
   color: var(--ink); font-size: 20px; line-height: 1;
   -webkit-appearance: none; appearance: none;
 }
@@ -188,7 +207,7 @@ button { cursor: pointer; touch-action: manipulation; }
 .error { color: var(--error); font-size: 15px; font-weight: 700; }
 .error:not(:empty) { margin-top: 6px; }
 @media (hover: hover) {
-  .button:hover, .close:hover { background: #ffe278; }
+  .button:hover, .close:hover { filter: brightness(1.08); }
   .button.quiet:hover { background: var(--sheet); }
 }
 
@@ -242,6 +261,11 @@ button { cursor: pointer; touch-action: manipulation; }
   .date { font-size: 38px; }
 }
 
+/* Tall phones have room to lift the card off the bottom edge as well */
+@media (min-height: 700px) {
+  .money:not(.closed) { margin-bottom: 24px; margin-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+}
+
 /* Bigger screens: the sheet becomes a panel */
 @media (min-width: 480px) { .bucket { max-height: 600px; } }
 @media (min-width: 520px) and (min-height: 600px) {
@@ -251,6 +275,7 @@ button { cursor: pointer; touch-action: manipulation; }
 
 /* Phone on its side: bucket left, words right */
 @media (orientation: landscape) and (max-height: 599px) {
+  :root { --gutter: 10px; } /* .side adds its own padding here */
   .app { flex-direction: row; align-items: stretch; max-width: 860px; }
   .app::before { display: none; }
   .bucket { flex: 1 1 50%; min-height: 0; max-height: none; }

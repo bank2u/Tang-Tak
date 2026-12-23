@@ -35,6 +35,7 @@ A year with no list is checked for weekends only, and the app says so. The lists
 | `sw.js`, `manifest.webmanifest`, `icons/` | Install and offline mode |
 | `preview.html` | Look at the app on any date (not part of the app) |
 | `PRODUCT.md`, `DESIGN.md` | What the product is and how it looks |
+| `DUCK.md` | Character sheet for the duck (in Thai) |
 
 ## Tests
 

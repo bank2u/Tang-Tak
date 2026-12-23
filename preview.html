@@ -19,6 +19,8 @@ button[aria-pressed=true] span{color:#0f2340;font-weight:400}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 iframe{flex:none;display:block;width:360px;max-width:100%;height:640px;border:0;border-radius:28px;background:#8ad4f8}
 .note{margin:16px 0 0;font-size:14px}
+select{width:100%;min-height:48px;margin:0 0 20px;padding:0 12px;border:2px solid #45628a;border-radius:12px;background:#0f2340;color:#fff;font:inherit}
+select:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(max-width:800px){iframe{order:-1;margin-bottom:28px}.text{margin:0}}
 </style>
 </head>
@@ -26,12 +28,16 @@ iframe{flex:none;display:block;width:360px;max-width:100%;height:640px;border:0;
 <main>
   <div class="text">
     <h1>Tang Tak</h1>
-    <p>เลือกวันเพื่อดูแอปของวันนั้น ในจอขนาด 360×640</p>
+    <p>เลือกธีมและวันเพื่อดูแอป ในจอขนาด 360×640</p>
+    <label for="theme">ธีม</label>
+    <select id="theme"></select>
     <div id="days"></div>
     <p class="note">กด Add money left แล้วกรอก 1,000 ในวันที่ 23 ธ.ค. จากนั้นกดวันที่ 24, 25 และ 26 ตามลำดับ หรือกรอก 80 เพื่อดูสีเตือน ยอดในหน้านี้แยกจากยอดจริงในแอป</p>
+    <p class="note">ป้าย BONUS ขึ้นตามวันที่ (รอบเงินเดือน ธ.ค. และ ม.ค.) ไม่เกี่ยวกับธีมที่เลือก</p>
   </div>
   <iframe id="phone" title="Tang Tak app"></iframe>
 </main>
+<script src="themes.js"></script>
 <script>
 {
   const APP = 'index.html';
@@ -41,21 +47,30 @@ iframe{flex:none;display:block;width:360px;max-width:100%;height:640px;border:0;
     ['2026-12-23', '23 Dec 2026', 'ใกล้ถังแตก'],
     ['2026-12-24', '24 Dec 2026', 'เหลือ 1 วัน'],
     ['2026-12-25', '25 Dec 2026', 'วันเงินออก'],
+    ['2027-02-10', '10 Feb 2027', 'รอบตรุษจีน'],
+    ['2027-03-10', '10 Mar 2027', 'รอบหน้าร้อน'],
     ['2027-04-20', '20 Apr 2027', 'เลื่อนเพราะวันอาทิตย์'],
     ['2027-10-20', '20 Oct 2027', 'เลื่อนเพราะวันหยุดชดเชย'],
     ['2028-01-04', '4 Jan 2028', 'ยังไม่มีข้อมูลวันหยุด']
   ];
   const list = document.getElementById('days');
+  // The list comes from themes.js, so a new or removed theme needs no change here.
+  const theme = document.getElementById('theme');
+  theme.innerHTML = '<option value="auto">ตามปฏิทินจริง</option><option value="plain">ไม่มีธีม</option>' +
+    Object.keys(Themes.LIST).map((name) => `<option value="${name}">${Themes.LIST[name].label}</option>`).join('');
+  let shown = '2026-12-23';
   const pick = (day) => {
+    shown = day;
     const old = document.getElementById('phone');
     const phone = old.cloneNode();
-    phone.src = APP + '#today=' + day;
+    phone.src = APP + '#today=' + day + '&theme=' + theme.value;
     old.replaceWith(phone);
     for (const b of list.children) b.setAttribute('aria-pressed', b.id === 'd' + day);
   };
   list.innerHTML = DAYS.map((d) => `<button type="button" id="d${d[0]}">${d[1]}<span>${d[2]}</span></button>`).join('');
   list.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pick(b.id.slice(1)); });
-  pick('2026-12-23');
+  theme.addEventListener('change', () => pick(shown));
+  pick(shown);
 }
 </script>
 </body>

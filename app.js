@@ -14,7 +14,10 @@
 
   // preview.html opens the app on a chosen day: index.html#today=2027-10-20
   var preview = /[?#&]today=(\d{4})-(\d\d)-(\d\d)/.exec(location.search + location.hash);
+  // and with a theme: index.html#today=2027-10-20&theme=rain (or theme=auto)
+  var askedTheme = preview && /[?#&]theme=([a-z0-9]+)/.exec(location.search + location.hash);
   var state = null;
+  var look = null;     // the theme of this cycle
   var jokePile = [];   // shuffled jokes not told yet
   var pilePhase = '';
   var midnightTimer = null;
@@ -69,6 +72,8 @@
 
   function drawBucket() {
     var picture = {
+      theme: look.art,
+      bonus: look.bonus ? Letters.outline(look.bonus) : null,
       phase: state.phase,
       left: state.left,
       cycleLength: state.cycleLength,
@@ -77,6 +82,18 @@
     $('back').innerHTML = Bucket.back(picture);
     $('duck').innerHTML = Bucket.duck(picture);
     $('front').innerHTML = Bucket.front(picture);
+  }
+
+  // The money form is a small bucket, so it wears the theme's paint too.
+  function paintForm() {
+    var style = document.documentElement.style;
+    if (look.art) {
+      style.setProperty('--lip', look.art.colors.lip);
+      style.setProperty('--button', look.art.colors.button);
+    } else {
+      style.removeProperty('--lip');
+      style.removeProperty('--button');
+    }
   }
 
   // The picture takes the space that the text leaves free.
@@ -114,7 +131,7 @@
   function tellJoke() {
     var last = $('joke').textContent;
     if (!jokePile.length || pilePhase !== state.phase) {
-      jokePile = shuffle(JOKES[state.phase]);
+      jokePile = shuffle(JOKES[state.phase].concat(look.jokes));
       pilePhase = state.phase;
       if (jokePile[jokePile.length - 1] === last) { jokePile.unshift(jokePile.pop()); }
     }
@@ -190,6 +207,7 @@
     var isTyping = !$('form').hidden; // keep the form open if the day changes
 
     state = Payday.status(now, BANK_HOLIDAYS);
+    look = Themes.forCycle(state.payday.cycle, askedTheme && askedTheme[1]);
     dropOldBalance();
 
     var isPayday = state.phase === 'payday';
@@ -200,6 +218,7 @@
     document.body.className = state.phase +
       (state.payday.moved || !state.payday.checked ? ' extra' : ''); // one more line under the date
     drawBucket();
+    paintForm();
 
     $('unit').textContent = isPayday ? date : unit;
     draw($('date'), isPayday ? 'It\u2019s payday!' : date);

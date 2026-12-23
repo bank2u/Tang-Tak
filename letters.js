@@ -80,16 +80,9 @@ var Letters = (function () {
 
   // One picture per word, so a long line can still wrap.
   function word(text) {
-    var x = 0;
-    var path = '';
-    var i, g;
-    for (i = 0; i < text.length; i += 1) {
-      g = GLYPHS[text.charAt(i)];
-      if (!g) { return text; } // not drawn: leave the plain text
-      path += 'M' + x + ' 0' + g[1];
-      x += g[0];
-    }
-    return '<svg class="word" viewBox="0 -150 ' + x + ' 190" style="width:' + x / 200 + 'em" focusable="false"><path d="' + path + '"/></svg>';
+    var shape = outline(text);
+    if (!shape) { return text; } // not drawn: leave the plain text
+    return '<svg class="word" viewBox="0 -150 ' + shape.width + ' 190" style="width:' + shape.width / 200 + 'em" focusable="false"><path d="' + shape.path + '"/></svg>';
   }
 
   // The words as pictures, and the same words as text for screen readers.
@@ -101,5 +94,20 @@ var Letters = (function () {
     return '<span class="sr-only">' + text + '</span><span aria-hidden="true">' + art + '</span>';
   }
 
-  return { draw: draw };
+  // One word as { path, width }, for use inside another drawing.
+  function outline(text) {
+    var x = 0;
+    var path = '';
+    var i, g;
+    for (i = 0; i < text.length; i += 1) {
+      g = GLYPHS[text.charAt(i)];
+      if (!g) { return null; } // not drawn: leave the word out
+      path += 'M' + x + ' 0' + g[1];
+      x += g[0];
+    }
+    return { path: path, width: x };
+  }
+
+  return { draw: draw, outline: outline };
 }());
+if (typeof module !== 'undefined') { module.exports = Letters; }

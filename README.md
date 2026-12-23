@@ -23,6 +23,10 @@ Edit `holidays.js` once a year, and whenever a special bank holiday is announced
 
 A year with no list is checked for weekends only, and the app says so. The lists now cover 2026 and 2027.
 
+## Change the themes
+
+Each pay cycle can wear a theme, such as Songkran for the April payday. Themes and their calendar are in `themes.js`. Set `LIVE` to `false` there to switch all of them off. The steps to add, remove or move one are in `.claude/skills/theme/SKILL.md`, which Claude Code also uses as a skill.
+
 ## Files
 
 | File | What it does |
@@ -30,6 +34,7 @@ A year with no list is checked for weekends only, and the app says so. The lists
 | `index.html`, `style.css`, `app.js` | The screen |
 | `bucket.js` | Draws the bucket, the number and the duck |
 | `jokes.js` | Speech bubble lines, 30 for each phase |
+| `themes.js` | Seasonal themes, the calendar for them and the bonus flag |
 | `letters.js` | Draws headings and button labels in the same letters as the number |
 | `payday.js` | Date and money rules |
 | `holidays.js` | Bank holidays by year |
@@ -41,7 +46,7 @@ A year with no list is checked for weekends only, and the app says so. The lists
 ## Tests
 
 ```bash
-node --test tests/payday.test.js
+node --test tests/payday.test.js tests/themes.test.js
 ```
 
 ```bash

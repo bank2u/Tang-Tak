@@ -3,8 +3,8 @@
   --ink: #14264a;
   --ground: #8ad4f8;
   --sheet: #e2f4fd;
-  --yellow: #ffd43b;
-  --red: #ff4f64;
+  --lip: #ff4f64;     /* themes.js may change --lip and --button */
+  --button: #ffd43b;
   --focus: #2553d9;
   --error: #a3122a;
   --gutter: 20px; /* free space at the left and right edge of the screen */
@@ -152,18 +152,18 @@ button { cursor: pointer; touch-action: manipulation; }
   display: flex; align-items: center; justify-content: center;
   top: -7px; height: 44px; margin: 0 -23px 0;
   border: 3px solid var(--ink); border-radius: 22px;
-  background: var(--red);
+  background: var(--lip);
 }
 .form-top::before {
   content: ""; position: absolute; left: 11px; top: 50%;
   width: 20px; height: 20px; margin-top: -10px;
-  border: 3px solid var(--ink); border-radius: 50%; background: var(--yellow);
+  border: 3px solid var(--ink); border-radius: 50%; background: var(--button);
 }
 .form-top label { font-size: 21px; line-height: 1; }
 .close {
   position: absolute; right: -3px; top: -3px;
   width: 44px; height: 44px; padding: 0;
-  border: 3px solid var(--ink); border-radius: 50%; background: var(--yellow);
+  border: 3px solid var(--ink); border-radius: 50%; background: var(--button);
 }
 .close svg { display: block; margin: 0 auto; }
 .close path { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
@@ -197,7 +197,7 @@ button { cursor: pointer; touch-action: manipulation; }
 .button {
   flex: none; min-width: 84px; height: 46px; margin-bottom: 4px; padding: 0 16px;
   border: 3px solid var(--ink); border-radius: 16px;
-  background: var(--yellow); box-shadow: 0 4px 0 var(--ink);
+  background: var(--button); box-shadow: 0 4px 0 var(--ink);
   color: var(--ink); font-size: 20px; line-height: 1;
   -webkit-appearance: none; appearance: none;
 }
@@ -207,7 +207,7 @@ button { cursor: pointer; touch-action: manipulation; }
 .error { color: var(--error); font-size: 15px; font-weight: 700; }
 .error:not(:empty) { margin-top: 6px; }
 @media (hover: hover) {
-  .button:hover, .close:hover { background: #ffe278; }
+  .button:hover, .close:hover { filter: brightness(1.08); }
   .button.quiet:hover { background: var(--sheet); }
 }
 

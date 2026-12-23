@@ -6,15 +6,19 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const JOKES = require('../jokes.js');
 const Themes = require('../themes.js');
+for (const name of Object.keys(Themes.NAMES)) { require(`../themes/${name}.js`); }
 
 const ROOT = path.join(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
-const deployed = {}; // stands in for files on disk: '/name' -> new text, or null to cut the connection
-const server = http.createServer((req, res) => {
+const deployed = {}; // stands in for files on disk: '/name' -> new text, null to cut the connection,
+// 404 for a removed file, or a promise to answer when it is done
+const server = http.createServer(async (req, res) => {
   const name = req.url.split('?')[0].replace(/\/$/, '/index.html');
-  if (deployed[name] === null) { req.socket.destroy(); return; }
+  const stand = await deployed[name];
+  if (stand === null) { req.socket.destroy(); return; }
+  if (stand === 404) { res.writeHead(404); res.end(); return; }
   fs.readFile(path.join(ROOT, name), (err, data) => {
-    if (deployed[name]) { data = deployed[name]; }
+    if (stand) { data = stand; }
     res.writeHead(err ? 404 : 200, { 'content-type': TYPES[path.extname(name)] || 'text/plain' });
     res.end(data);
   });
@@ -105,6 +109,16 @@ const server = http.createServer((req, res) => {
       assert.strictEqual(await text(page, 'error'), 'Enter an amount of 0 or more');
       assert.strictEqual(await page.evaluate(() => localStorage.length), 0);
     }
+    await page.fill('#amount', '999999'); // 6 digits are fine, the 7th says so while typing
+    assert.strictEqual(await text(page, 'error'), '');
+    await page.press('#amount', 'End');
+    await page.type('#amount', '9');
+    assert.strictEqual(await text(page, 'error'), 'Use up to 6 digits');
+    await page.click('[type=submit]');
+    assert.strictEqual(await text(page, 'error'), 'Use up to 6 digits');
+    assert.strictEqual(await page.evaluate(() => localStorage.length), 0);
+    await page.press('#amount', 'Backspace');
+    assert.strictEqual(await text(page, 'error'), '');
     await save(page, '0');
     assert.strictEqual(await text(page, 'average'), 'Average 0 THB/day');
     await save(page, 'abc');
@@ -208,7 +222,11 @@ const server = http.createServer((req, res) => {
         return {
           page: getComputedStyle(document.body).backgroundColor,
           summary: document.getElementById('summary').textContent,
-          front: document.getElementById('front').innerHTML,
+          front: (() => { // without the decoration on the lip
+            const front = document.getElementById('front').cloneNode(true);
+            front.querySelectorAll('.trim').forEach((e) => e.remove());
+            return front.innerHTML;
+          })(),
           duck: document.getElementById('duck').innerHTML,
           left: Math.min(...shapes.map((r) => r.left)), right: Math.max(...shapes.map((r) => r.right)),
         };
@@ -223,10 +241,10 @@ const server = http.createServer((req, res) => {
       const plain = await look(day, 'plain');
       for (const [name, theme] of Object.entries(Themes.LIST)) {
         const dressed = await look(day, name);
-        assert.strictEqual(dressed.page, plain.page, name + day);
-        assert.strictEqual(dressed.summary, plain.summary, name + day);
-        assert.strictEqual(shape(shape(dressed.front, theme), blue), shape(shape(plain.front, theme), blue), name + day);
-        assert.notStrictEqual(dressed.duck, plain.duck, name + day);
+        assert.strictEqual(dressed.page, plain.page, name + day + ' page colour');
+        assert.strictEqual(dressed.summary, plain.summary, name + day + ' words');
+        assert.strictEqual(shape(shape(dressed.front, theme), blue), shape(shape(plain.front, theme), blue), name + day + ' front of the bucket');
+        assert.notStrictEqual(dressed.duck, plain.duck, name + day + ' costume');
         assert.ok(dressed.left >= 0 && dressed.right <= 360, name + day + ' duck leaves the screen');
       }
     }
@@ -239,6 +257,19 @@ const server = http.createServer((req, res) => {
       assert.strictEqual(lip, name ? Themes.LIST[name].colors.lip : '', day);
       const drawn = await page.evaluate(() => document.getElementById('back').innerHTML.includes(Letters.outline('BONUS').path));
       assert.strictEqual(drawn, bonus, day);
+      await page.close();
+    }
+  });
+
+  test('only the theme of the running cycle is loaded', {}, async (context) => {
+    for (const [day, files] of [['2026-12-23', ['christmas.js']], ['2027-04-13', ['songkran.js']], ['2027-06-10', []]]) {
+      const asked = [];
+      const note = (request) => { if (request.url().includes('/themes/')) { asked.push(request.url().split('/').pop()); } };
+      context.on('request', note);
+      const page = await open(context, day + 'T09:00:00');
+      await page.waitForSelector('#app:not([hidden])');
+      assert.deepStrictEqual(asked, files, day);
+      context.off('request', note);
       await page.close();
     }
   });
@@ -294,7 +325,7 @@ const server = http.createServer((req, res) => {
         assert.ok(await fits(), date + ' with error');
         await save(page, '10');
         assert.ok(await fits(), date + ' with a low average');
-        await save(page, '999,999,999.99');
+        await save(page, '999,999.99');
         assert.ok(await fits(), date + ' with a long amount');
         await page.click('#update');
         assert.ok(await fits(), date + ' while updating');
@@ -319,6 +350,64 @@ const server = http.createServer((req, res) => {
     await page.click('#d2026-12-26');
     await app.locator('#add').waitFor();
     assert.strictEqual(await page.evaluate(() => localStorage.length), 0);
+  });
+
+  test('the number does not wait for a slow or lost theme', {}, async (context) => {
+    const lip = (page) => page.evaluate(() => document.documentElement.style.getPropertyValue('--lip'));
+    let arrive;
+    try {
+      deployed['/themes/christmas.js'] = null;
+      let page = await open(context, '2026-12-23T09:00:00');
+      await page.waitForSelector('#app:not([hidden])');
+      assert.strictEqual(await lip(page), '');
+      await page.close();
+
+      deployed['/themes/christmas.js'] = new Promise((done) => { arrive = done; });
+      page = await context.newPage();
+      await page.clock.install({ time: new Date('2026-12-23T09:00:00+07:00') });
+      await page.goto(url, { waitUntil: 'commit' });
+      await page.waitForFunction(() => typeof Payday === 'object' && document.querySelector('script[src^=themes]'));
+      assert.ok(await page.isHidden('#app'));
+      await page.clock.runFor(1100);
+      assert.ok(await page.isVisible('#app'));
+      assert.strictEqual(await lip(page), '');
+      arrive(undefined);
+      await page.waitForFunction(() => document.documentElement.style.getPropertyValue('--lip'));
+      assert.strictEqual(await lip(page), Themes.LIST.christmas.colors.lip);
+      await page.close();
+    } finally {
+      if (arrive) { arrive(undefined); }
+      delete deployed['/themes/christmas.js'];
+    }
+  });
+
+  test('offline keeps this theme and the next one, and a removed theme does not block updates', { serviceWorkers: 'allow' }, async (context) => {
+    const saved = (page, list) => page.waitForFunction(async (want) => {
+      const all = await Promise.all((await caches.keys()).map(async (key) => (await (await caches.open(key)).keys()).map((r) => r.url)));
+      return all.flat().filter((u) => u.includes('/themes/')).map((u) => u.split('/').pop()).sort().join() === want;
+    }, list.join(), { timeout: 5000 });
+    let page = await open(context, '2026-12-23T09:00:00'); // near the end: December and January
+    await saved(page, ['christmas.js', 'newyear.js']);
+    await page.close();
+    page = await open(context, '2026-12-26T09:00:00'); // Christmas is over, its file goes
+    await saved(page, ['newyear.js']);
+    await page.close();
+    try {
+      deployed['/themes/newyear.js'] = null;
+      page = await open(context, '2026-12-27T09:00:00');
+      await page.waitForSelector('#app:not([hidden])');
+      assert.strictEqual(await page.evaluate(() => document.documentElement.style.getPropertyValue('--lip')), Themes.LIST.newyear.colors.lip);
+      await page.close();
+
+      deployed['/themes/newyear.js'] = 404;
+      deployed['/jokes.js'] = fs.readFileSync(path.join(ROOT, 'jokes.js'), 'utf8') + '// newer';
+      page = await open(context, '2026-12-27T10:00:00');
+      await page.waitForFunction(async () => /newer/.test(await (await caches.match('jokes.js')).text()), null, { timeout: 5000 });
+      await page.close();
+    } finally {
+      delete deployed['/themes/newyear.js'];
+      delete deployed['/jokes.js'];
+    }
   });
 
   test('opening preview.html does not replace the saved app', { serviceWorkers: 'allow' }, async (context) => {
@@ -379,8 +468,8 @@ const server = http.createServer((req, res) => {
     assert.notStrictEqual(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgba(0, 0, 0, 0)');
   });
 
-  // Four at a time. The last three change what the server does, so they run alone.
-  const alone = jobs.splice(-3);
+  // Four at a time. The last five change what the server does, so they run alone.
+  const alone = jobs.splice(-5);
   await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) { await jobs.shift()(); } }));
   for (const job of alone) { await job(); }
 

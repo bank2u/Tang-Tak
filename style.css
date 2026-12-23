@@ -68,9 +68,11 @@ button { cursor: pointer; touch-action: manipulation; }
   padding: 0 var(--gutter); border: 0; background: none;
   text-align: center;
 }
+@media (min-width: 560px) { .bucket { overflow: visible; } } /* room for the whole sky */
 .bucket:focus { outline-offset: -6px; border-radius: 20px; }
-/* The joke is a speech bubble */
+/* The joke is a speech bubble. It stays in front of the sky. */
 .joke {
+  position: relative; z-index: 1;
   flex: none;
   display: flex; align-items: center; justify-content: center;
   min-height: 56px; padding: 6px 6px 8px;

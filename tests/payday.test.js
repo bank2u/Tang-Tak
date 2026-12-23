@@ -70,6 +70,9 @@ test('amounts', () => {
   Object.keys(ok).forEach((t) => assert.strictEqual(P.parseAmount(t), ok[t], t));
   ['', ' ', 'abc', '-1', '1.234', '1e3', '1,00', '.', '5.', 'Infinity'].forEach((t) =>
     assert.strictEqual(P.parseAmount(t), null, t));
+  assert.strictEqual(P.parseAmount('999,999.99'), 99999999);
+  assert.strictEqual(P.parseAmount('000999999'), 99999900);
+  ['1000000', '1,000,000', '1234567.89', '99999999999999'].forEach((t) => assert.strictEqual(P.parseAmount(t), Infinity, t));
   assert.strictEqual(P.average(100000, day('2026-12-23'), day('2026-12-25')), 500);
   assert.strictEqual(P.average(100000, day('2026-12-26'), day('2027-01-25')), 33);
   assert.strictEqual(P.formatBaht(1250050), '12,500.50');

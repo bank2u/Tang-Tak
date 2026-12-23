@@ -57,7 +57,7 @@ select:focus-visible{outline:3px solid #fff;outline-offset:2px}
   // The list comes from themes.js, so a new or removed theme needs no change here.
   const theme = document.getElementById('theme');
   theme.innerHTML = '<option value="auto">ตามปฏิทินจริง</option><option value="plain">ไม่มีธีม</option>' +
-    Object.keys(Themes.LIST).map((name) => `<option value="${name}">${Themes.LIST[name].label}</option>`).join('');
+    Object.keys(Themes.NAMES).map((name) => `<option value="${name}">${Themes.NAMES[name]}</option>`).join('');
   let shown = '2026-12-23';
   const pick = (day) => {
     shown = day;

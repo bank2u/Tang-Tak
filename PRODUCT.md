@@ -37,7 +37,7 @@ Opened briefly, many times a month, indoors and outdoors, sometimes offline. The
 - Tapping the bucket changes the joke.
 
 ## Evidence on Hand
-- Bank of Thailand Notification 37/2569 (18 bank holidays for 2027), checked through press reports.
+- Bank of Thailand Notification 37/2569 (18 bank holidays for 2027). The app list matches the full list supplied by the owner, day by day. The 2026 list was checked through press reports only.
 - No users, reviews or usage data exist. Do not invent any.
 
 ## Product Principles

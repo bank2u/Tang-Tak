@@ -6,6 +6,7 @@
  *   back(state)   clouds, shadow, handle, the opening
  *   duck(state)   the duck, which carries the mood
  *   front(state)  the wall with the water line, the number, the lip, the leak
+ * state.steady, in the phases fresh and middle, swaps the duck for the calm one.
  * state.theme (see themes.js) may add to the sky and the duck and repaint the bucket.
  */
 var Bucket = (function () {
@@ -170,11 +171,12 @@ var Bucket = (function () {
   function wings(x, y, turn) { return wing(-1, x, y, turn) + wing(1, x, y, turn); }
 
   var RIVETS = dot(-34, 0, 7, '#ffd43b', 5) + dot(34, 0, 7, '#ffd43b', 5);
-  function wire(d) { return line(d, INK, 9) + line(d, '#fff', 3.5); }
+  function wire(d, thick, thin) { return line(d, INK, thick || 9) + line(d, '#fff', thin || 3.5); }
 
   // The tiny bucket upside down, worn as a hat. The opening is at y=0.
-  function hat() {
-    return wire('M-34 -2C-50 -70 50 -70 34 -2') +
+  // strapped: the wire is under the chin, drawn by the duck itself.
+  function hat(strapped) {
+    return (strapped ? '' : wire('M-34 -2C-50 -70 50 -70 34 -2')) +
       fill('M-28 0L-21 -34Q0 -40 21 -34L28 0Z', '#ff4f64', 6) + fill('M12 -34L19 -33L25 -3H16Z', '#dc3350') +
       line('M-15 -27L-18 -12', '#ffb3bd', 5) +
       '<rect x="-36" y="-7" width="72" height="14" rx="7" fill="#fff" stroke="' + INK + '" stroke-width="6"/>' + RIVETS;
@@ -206,6 +208,14 @@ var Bucket = (function () {
         line('M-40 -46Q-29 -53 -18 -52M40 -46Q29 -53 18 -52', INK, 4.5) + dot(-26, -43, 2.6, '#fff') + dot(30, -43, 2.6, '#fff') +
         line('M-35 -63q7 -5 13 -4M35 -63q-7 -5 -13 -4', INK, 4) + bill() +
         move('translate(12 -78) rotate(13) scale(.72)', hat()));
+    },
+    // Little money, long way to go: the hat is a helmet, its wire a chin strap. It holds on.
+    steady: function (theme) {
+      return move('translate(118 146) scale(1.16)',
+        duckBody(theme) + wire('M-23 -80C-48 -66 -58 -20 0 -18C58 -20 48 -66 23 -80', 6.5, 2.5) +
+        eye(-28, 9, 2.5, -3.5) + eye(28, 9, 2.5, -3.5) + line('M-35 -63.5L-23 -64M35 -63.5L23 -64', INK, 4) +
+        line('M-8 -30Q0 -24 8 -30', INK, 4) + bill() +
+        move('translate(0 -81) scale(.78)', hat(true)));
     },
     // The hat is off and has a real job: it stands under the leak.
     low: function (theme) {
@@ -309,7 +319,7 @@ var Bucket = (function () {
       art += fill('M282 124C304 118 316 122 314 136C314 156 306 160 306 178C305 192 291 192 291 178C291 164 285 160 284 150C282 140 276 130 282 124Z', '#5cc8ff', 5) +
         line('M291 136q-2 8 0 14', '#fff', 4);
     }
-    if (phase === 'middle') {
+    if (phase === 'middle' || state.steady) {
       art += move('translate(118 121) scale(1.16)', wings(40, 0, -78));
     }
     art += party && state.bonus ? number(state.text, low, 234) + ribbon(state.bonus, 180, 340, -3, 1.72) : number(state.text, low, 262);
@@ -333,7 +343,7 @@ var Bucket = (function () {
   return {
     face: face,
     back: back,
-    duck: function (state) { return DUCKS[state.phase](state.theme); },
+    duck: function (state) { return DUCKS[state.steady ? 'steady' : state.phase](state.theme); },
     front: front
   };
 }());

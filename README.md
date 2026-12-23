@@ -35,7 +35,7 @@ Each pay cycle can wear a theme, such as Songkran for the April payday. The cale
 |---|---|
 | `index.html`, `style.css`, `app.js` | The screen |
 | `bucket.js` | Draws the bucket, the number and the duck |
-| `jokes.js` | Speech bubble lines, 30 for each phase |
+| `jokes.js` | Speech bubble lines, 30 for each phase and 30 for steady mode |
 | `themes.js` | The calendar of themes, the bonus ribbon and shapes that themes share |
 | `themes/` | One file per theme. Only the one of the running cycle is loaded |
 | `letters.js` | Draws headings and button labels in the same letters as the number |

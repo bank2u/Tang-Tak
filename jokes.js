@@ -1,5 +1,6 @@
 /*
- * What the speech bubble says. One list for each phase; add or remove freely.
+ * What the speech bubble says. One list for each phase, and one for steady mode;
+ * add or remove freely.
  * Keep each line at 34 characters or fewer, in simple words, and about the
  * bucket or the duck. Never joke that the user is poor.
  */
@@ -102,6 +103,40 @@ var JOKES = {
     'Less water, more character.',
     'Keep calm and hold the bucket.',
     'Drip. Drip. Do not look.'
+  ],
+  // Steady mode: little money and a long way to go. Calm, on the user's side, with a plan.
+  // No spending jokes, no pity. Seasonal and bonus lines are not told here.
+  steady: [
+    'Small sips. Long swim.',
+    'Slow paddle. We get there.',
+    'Hat on. We have a plan.',
+    'Same boat. Same bucket.',
+    'One day at a time. Quack.',
+    'I am not going anywhere.',
+    'Hat strapped. Wings ready.',
+    'Ducks are built for long trips.',
+    'Steady now. Hold the bucket.',
+    'We go slow. We go together.',
+    'Today only needs today.',
+    'Little waves. Big duck.',
+    'I packed patience. It floats.',
+    'Good ducks pace themselves.',
+    'You steer. I hold the bucket.',
+    'Deep breath. Then paddle.',
+    'No rush. The bucket waits.',
+    'I guard the water. All of it.',
+    'Checked the bucket. No holes.',
+    'One wing up. Then the other.',
+    'Calm duck, calm water.',
+    'Tiny bucket hat. Serious face.',
+    'This duck has done it before.',
+    'Every slow day counts too.',
+    'Eyes forward. Bill up.',
+    'Lid on the bucket. Good call.',
+    'We float. That is the plan.',
+    'Night watch is mine. Rest.',
+    'I counted the days. We can.',
+    'Team bucket, day by day.'
   ],
   // Payday: a bucket of coins, the duck cheers
   payday: [

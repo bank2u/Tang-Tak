@@ -6,11 +6,12 @@
     fresh: 'A duck in a tiny bucket hat floats in a full bucket and winks',
     middle: 'A sleepy duck leans on the bucket. The water is going down',
     low: 'The bucket is cracked. A worried duck catches the water in a tiny bucket',
-    payday: 'A happy duck sits on a bucket full of coins'
+    payday: 'A happy duck sits on a bucket full of coins',
+    steady: 'A calm duck with its bucket hat strapped on holds the bucket'
   };
 
   var KEY = 'tangtak.balance';
-  var TIGHT_BAHT = 50; // an average below this turns the money sheet red
+  var TIGHT_BAHT = 50; // an average of this or less is a low one
 
   // preview.html opens the app on a chosen day: index.html#today=2027-10-20
   var preview = /[?#&]today=(\d{4})-(\d\d)-(\d\d)/.exec(location.search + location.hash);
@@ -18,8 +19,9 @@
   var askedTheme = preview && /[?#&]theme=([a-z0-9]+)/.exec(location.search + location.hash);
   var state = null;
   var look = null;     // the theme of this cycle
+  var mood = '';       // the phase, or 'steady' for a low average with a long way to go
   var jokePile = [];   // shuffled jokes not told yet
-  var pilePhase = '';
+  var pileMood = '';
   var midnightTimer = null;
   var balance = null;
   var savedToDevice = true;
@@ -110,6 +112,7 @@
       theme: look.art,
       bonus: look.bonus ? Letters.outline(look.bonus) : null,
       phase: state.phase,
+      steady: mood === 'steady',
       left: state.left,
       cycleLength: state.cycleLength,
       text: state.phase === 'payday' ? 'YAY' : String(state.daysLeft)
@@ -179,36 +182,57 @@
   // Random, but no joke comes back until all of them have been told.
   function tellJoke() {
     var last = $('joke').textContent;
-    if (!jokePile.length || pilePhase !== state.phase) {
-      jokePile = shuffle(JOKES[state.phase].concat(look.jokes));
-      pilePhase = state.phase;
+    if (!jokePile.length || pileMood !== mood) {
+      jokePile = shuffle(JOKES[mood].concat(mood === 'steady' ? [] : look.jokes));
+      pileMood = mood;
       if (jokePile[jokePile.length - 1] === last) { jokePile.unshift(jokePile.pop()); }
     }
     $('joke').textContent = jokePile.pop();
   }
 
+  /* ---- Mood: what the duck does and says ---- */
+
+  // The page colour, the water and the number tell the time left, so they never follow the
+  // money. When almost broke the worried duck already fits, so only the two phases before change.
+  function moodNow() {
+    var isEarly = state.phase === 'fresh' || state.phase === 'middle';
+    return isEarly && hasBalance() && isTight() ? 'steady' : state.phase;
+  }
+
+  function showMood() {
+    mood = moodNow();
+    document.body.classList[mood === 'steady' ? 'add' : 'remove']('steady');
+    drawBucket();
+    tellJoke();
+    $('bucket').setAttribute('aria-label', LOOKS[mood] + '. Tap for another joke.');
+    playDuck();
+  }
+
   /* ---- Money ---- */
+
+  function hasBalance() { return !!balance && balance.day < state.payday.day; }
+  function perDay() { return Payday.average(balance.satang, balance.day, state.payday.day); }
+  function isTight() { return perDay() <= TIGHT_BAHT; }
 
   function drawMoney(editing) {
     var isPayday = state.phase === 'payday';
     var isOpen = editing && !isPayday;
-    var hasBalance = !!balance && balance.day < state.payday.day;
-    var isTight = false;
+    var isSaved = hasBalance();
+    var isLow = isSaved && !isOpen && isTight();
     show($('money'), !isPayday);
     show($('form'), isOpen);
-    show($('remove'), hasBalance);
-    show($('add'), !hasBalance && !isOpen);
-    show($('result'), hasBalance && !isOpen);
+    show($('remove'), isSaved);
+    show($('add'), !isSaved && !isOpen);
+    show($('result'), isSaved && !isOpen);
     setError('');
 
-    if (hasBalance) {
-      var perDay = Payday.average(balance.satang, balance.day, state.payday.day);
-      isTight = perDay < TIGHT_BAHT && !isOpen;
-      draw($('average'), 'Average ' + Payday.formatBaht(perDay * 100) + ' THB/day');
+    if (isSaved) {
+      draw($('average'), 'Average ' + Payday.formatBaht(perDay() * 100) + ' THB/day');
       $('from').textContent = 'From ' + Payday.formatBaht(balance.satang) + ' THB on ' +
         Payday.shortDate(balance.day) + (savedToDevice ? '' : '. Not saved on this device.');
     }
-    $('money').className = 'money' + (isOpen ? ' open' : isTight ? ' tight' : hasBalance ? '' : ' closed');
+    $('money').className = 'money' + (isOpen ? ' open' : isLow ? ' tight' : isSaved ? '' : ' closed');
+    if (moodNow() !== mood) { showMood(); } // a new amount can change it
     fitView();
   }
 
@@ -282,7 +306,6 @@
 
     document.body.className = state.phase +
       (state.payday.moved || !state.payday.checked ? ' extra' : ''); // one more line under the date
-    drawBucket();
     paintForm();
 
     $('unit').textContent = isPayday ? date : unit;
@@ -296,13 +319,11 @@
     $('notice').textContent = 'No bank holiday list for ' + state.payday.year +
       ' yet. Only weekends are checked.';
 
-    tellJoke();
-    $('bucket').setAttribute('aria-label', LOOKS[state.phase] + '. Tap for another joke.');
     show($('app'), true);
+    showMood();
     drawMoney(isTyping);
     document.querySelector('meta[name="theme-color"]').content =
       getComputedStyle(document.body).backgroundColor;
-    playDuck();
     if (Themes.isMissing(Themes.nameFor(state.payday.cycle, askedName()))) { // a new cycle, or a slow network
       loadTheme(Themes.nameFor(state.payday.cycle, askedName()), dress);
     }

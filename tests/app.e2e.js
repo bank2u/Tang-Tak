@@ -126,6 +126,23 @@ const server = http.createServer(async (req, res) => {
     assert.strictEqual(await text(page, 'average'), 'Average 0 THB/day');
   });
 
+  test('a saved amount can be removed, and Remove shows only when there is one', {}, async (context) => {
+    const page = await open(context, '2026-12-23T09:00:00');
+    await page.click('#add');
+    assert.ok(await page.isHidden('#remove'));
+    await save(page, '1000');
+    await page.click('#update');
+    await page.getByRole('button', { name: 'Remove the saved amount' }).click();
+    assert.ok(await page.isVisible('#add'));
+    assert.ok(await page.isHidden('#form') && await page.isHidden('#result'));
+    assert.strictEqual(await page.evaluate(() => document.activeElement.id), 'add');
+    assert.strictEqual(await page.evaluate(() => localStorage.length), 0);
+    await page.reload();
+    await page.click('#add'); // still gone after opening the app again
+    assert.strictEqual(await page.inputValue('#amount'), '');
+    assert.ok(await page.isHidden('#remove'));
+  });
+
   test('the form stays closed until asked for', {}, async (context) => {
     const page = await open(context, '2026-12-23T09:00:00');
     assert.ok(!(await page.locator('#form').isVisible()));
@@ -314,6 +331,13 @@ const server = http.createServer(async (req, res) => {
         await page.fill('#amount', '1500');
         await page.click('[type=submit]');
         await keyboard(false);
+        await page.click('#update');
+        await keyboard(true);
+        await page.waitForFunction(() => document.documentElement.classList.contains('typing'));
+        const last = await page.evaluate(() => [document.getElementById('scene').getBoundingClientRect().height, document.getElementById('remove').getBoundingClientRect().bottom]);
+        assert.ok(last[0] >= 130 && last[1] <= (slide || 0) + seen + 1, label + ' updating ' + last);
+        await page.click('#cancel');
+        await keyboard(false);
         assert.match(await text(page, 'average'), /THB\/day/, label);
         assert.ok(await page.evaluate(() => !document.documentElement.classList.contains('typing') && !document.getElementById('app').style.height), label);
         await page.close();
@@ -332,6 +356,8 @@ const server = http.createServer(async (req, res) => {
       await page.fill('#amount', '80');
       await page.click('[type=submit]');
       assert.strictEqual(await top(), before, date + ' saved');
+      await page.click('#update');
+      assert.strictEqual(await top(), before, date + ' updating');
       await page.close();
     }
   });
@@ -414,6 +440,7 @@ const server = http.createServer(async (req, res) => {
       await page.clock.install({ time: new Date('2026-12-23T09:00:00+07:00') });
       await page.goto(url, { waitUntil: 'commit' });
       await page.waitForFunction(() => typeof Payday === 'object' && document.querySelector('script[src^=themes]'));
+      await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); // coming back is no reason to start without it
       assert.ok(await page.isHidden('#app'));
       await page.clock.runFor(1100);
       assert.ok(await page.isVisible('#app'));
@@ -442,8 +469,8 @@ const server = http.createServer(async (req, res) => {
     try {
       deployed['/themes/newyear.js'] = null;
       page = await open(context, '2026-12-27T09:00:00');
-      await page.waitForSelector('#app:not([hidden])');
-      assert.strictEqual(await page.evaluate(() => document.documentElement.style.getPropertyValue('--lip')), Themes.LIST.newyear.colors.lip);
+      // The server does not answer for it, so the theme can only come from the phone.
+      await page.waitForFunction((lip) => document.documentElement.style.getPropertyValue('--lip') === lip, Themes.LIST.newyear.colors.lip, { timeout: 5000 });
       await page.close();
 
       deployed['/themes/newyear.js'] = 404;

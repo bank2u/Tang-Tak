@@ -57,6 +57,10 @@ button { cursor: pointer; touch-action: manipulation; }
   .side { flex-basis: 165px; }
   .extra .side { flex-basis: 210px; }
 }
+@media (min-height: 780px) { /* and room for Remove */
+  .side { flex-basis: 200px; }
+  .extra .side { flex-basis: 250px; }
+}
 .payday .side { flex-basis: auto; }
 
 /* Bucket */
@@ -208,6 +212,9 @@ button { cursor: pointer; touch-action: manipulation; }
 .close:active { transform: scale(.92); }
 .error { color: var(--error); font-size: 15px; font-weight: 700; }
 .error:not(:empty) { margin-top: 6px; }
+.form-foot { display: flex; align-items: flex-start; }
+.form-foot .error { flex: 1 1 auto; min-width: 0; }
+.remove { flex: none; margin: 0 0 -10px 8px; } /* the tap area reaches into the padding of the card */
 @media (hover: hover) {
   .button:hover, .close:hover { filter: brightness(1.08); }
   .button.quiet:hover { background: var(--sheet); }

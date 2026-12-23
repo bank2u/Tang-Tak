@@ -196,6 +196,7 @@
     var isTight = false;
     show($('money'), !isPayday);
     show($('form'), isOpen);
+    show($('remove'), hasBalance);
     show($('add'), !hasBalance && !isOpen);
     show($('result'), hasBalance && !isOpen);
     setError('');
@@ -246,6 +247,15 @@
     $('amount').value = balance ? Payday.formatBaht(balance.satang) : '';
     $('amount').focus();
     $('amount').select();
+  }
+
+  // Back to the start: nothing saved, nothing on the card.
+  function onRemove() {
+    balance = null;
+    storeBalance();
+    $('amount').value = '';
+    drawMoney(false);
+    $('add').focus();
   }
 
   function onCancel() {
@@ -309,6 +319,9 @@
     render();
     waitForMidnight();
   }
+  function comeBack() {
+    if (state && !document.hidden) { wake(); } // no state: start() is still waiting for the theme
+  }
 
   $('bucket').addEventListener('click', function () {
     tellJoke();
@@ -318,13 +331,12 @@
   $('add').addEventListener('click', openForm);
   $('update').addEventListener('click', openForm);
   $('cancel').addEventListener('click', onCancel);
+  $('remove').addEventListener('click', onRemove);
   $('amount').addEventListener('input', function () { // too long shows at once, the rest waits for Save
     setError(Payday.parseAmount(this.value) === Infinity ? amountError(Infinity) : '');
   });
-  document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) { wake(); }
-  });
-  window.addEventListener('pageshow', wake);
+  document.addEventListener('visibilitychange', comeBack);
+  window.addEventListener('pageshow', comeBack);
   window.addEventListener('resize', fitView);
   // Not on blur: a tap on Save blurs the field first, and the button must not move away.
   $('amount').addEventListener('focus', fitView);

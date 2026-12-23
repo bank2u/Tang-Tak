@@ -11,6 +11,14 @@ var FILES = [
   'manifest.webmanifest', 'icons/icon-192.png'
 ];
 
+// One change of the cache at a time, or a slow update puts back a theme that was just dropped.
+var last = Promise.resolve();
+function inTurn(job) {
+  var done = last.then(job);
+  last = done['catch'](function () {});
+  return done;
+}
+
 // All or nothing: addAll stores no file unless every file arrived, so an open
 // never mixes old and new code.
 function saveAll() {
@@ -60,11 +68,13 @@ function keepOnly(names) {
 }
 
 self.addEventListener('message', function (event) {
-  if (event.data && event.data.themes) { event.waitUntil(keepOnly(event.data.themes)); }
+  if (event.data && event.data.themes) {
+    event.waitUntil(inTurn(function () { return keepOnly(event.data.themes); }));
+  }
 });
 
 self.addEventListener('install', function (event) {
-  event.waitUntil(saveAll().then(function () { return self.skipWaiting(); }));
+  event.waitUntil(inTurn(saveAll).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function (event) {
@@ -89,6 +99,6 @@ self.addEventListener('fetch', function (event) {
   // app.js is the last listed file the page asks for, so the page is whole by now.
   // Only a theme comes later: it is old or new, and works with both.
   if (url === scope + 'app.js') {
-    event.waitUntil(cached.then(saveAll)['catch'](function () {}));
+    event.waitUntil(cached.then(function () { return inTurn(saveAll); })['catch'](function () {}));
   }
 });

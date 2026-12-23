@@ -196,6 +196,21 @@ const server = http.createServer((req, res) => {
     await page.waitForFunction(() => document.documentElement.scrollHeight <= innerHeight, null, { timeout: 2000 });
   });
 
+  test('the bucket stays still when the money form opens on a tall phone', { viewport: { width: 390, height: 844 } }, async (context) => {
+    for (const date of ['2026-12-26', '2027-10-20']) { // the second one has "Moved from the 25th"
+      const page = await context.newPage();
+      await page.goto(`${url}?today=${date}`);
+      const top = () => page.evaluate(() => Math.round(document.getElementById('scene').getBoundingClientRect().top));
+      const before = await top();
+      await page.click('#add');
+      assert.strictEqual(await top(), before, date + ' form');
+      await page.fill('#amount', '80');
+      await page.click('[type=submit]');
+      assert.strictEqual(await top(), before, date + ' saved');
+      await page.close();
+    }
+  });
+
   test('lettering stays readable as text, and Cancel closes the form', {}, async (context) => {
     const page = await open(context, '2026-12-23T09:00:00');
     assert.strictEqual(await page.locator('#date .sr-only').textContent(), 'Fri 25 Dec');

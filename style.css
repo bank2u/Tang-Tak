@@ -49,7 +49,15 @@ button { cursor: pointer; touch-action: manipulation; }
   max-width: 480px; margin: 0 auto;
 }
 .app::before { content: ""; flex: 1 0 0px; }
-.side { flex: 1 0 auto; display: flex; flex-direction: column; }
+/* A fixed basis, not the content height: opening the form then uses the free
+   space below the date, and the bucket above does not jump. Tall phones keep
+   more room, and .extra (one more line under the date) keeps the most. */
+.side { flex: 1 0 140px; display: flex; flex-direction: column; }
+@media (min-height: 700px) {
+  .side { flex-basis: 165px; }
+  .extra .side { flex-basis: 210px; }
+}
+.payday .side { flex-basis: auto; }
 
 /* Bucket */
 .bucket {
@@ -75,11 +83,14 @@ button { cursor: pointer; touch-action: manipulation; }
   font-size: 16px; font-weight: 700; line-height: 1.2;
 }
 .bubble::after {
-  content: ""; position: absolute; left: 50%; bottom: -9px;
-  width: 15px; height: 15px; margin-left: -8px;
+  content: ""; position: absolute; bottom: -9px;
+  left: 26px; left: max(20px, calc(50% - 70px)); /* the duck sits on the left */
+  width: 15px; height: 15px;
   border: solid var(--ink); border-width: 0 3px 3px 0;
   background: #fff; transform: rotate(45deg);
 }
+/* Almost broke: the duck stands at the lower right */
+.low .bubble::after { left: auto; right: 26px; right: max(20px, calc(50% - 70px)); }
 .art { position: relative; flex: 1 1 auto; min-height: 0; display: block; }
 
 /* Back of the bucket, duck, front of the bucket. See bucket.js. */
@@ -179,6 +190,7 @@ button { cursor: pointer; touch-action: manipulation; }
 }
 .field input:focus { outline: 3px solid var(--focus); outline-offset: 0; }
 .field input[aria-invalid="true"] { border-color: var(--error); box-shadow: inset 0 4px 0 #ffd3d6; }
+.field input[aria-invalid="true"]:focus { outline-color: var(--error); }
 .thb { position: absolute; right: 16px; top: 2px; line-height: 50px; font-size: 14px; font-weight: 700; }
 
 /* Buttons stand 4px tall and go down when pressed */

@@ -87,6 +87,7 @@ The big digits and "YAY" are drawn shapes (outlines from Lilita One) in `bucket.
 - The bucket takes the height the text does not need, up to full width. It must fit 360x640 with no scrolling in every state.
 - Everything keeps 20px free at the left and right edge (`--gutter` in `style.css`, 14px on screens under 360px wide). The bucket and the cards share this one value; the lip of the money form meets it too.
 - On tall phones, spare space goes above the joke and below the date. The number and date stay together.
+- On tall phones the bucket stays still when the money form opens: the form uses the free space below the date. Short screens have no free space, so there the bucket shrinks.
 - On a phone held sideways, the bucket is on the left and the words are on the right.
 
 ## Elevation & Depth
@@ -101,9 +102,9 @@ Soft and thick, like a sticker. Outlines are 4 to 6 units wide in the 360x420 sc
 - **Scene:** `bucket.js` draws three stacked SVG layers: back, duck, front. One large button, with no icon or hint next to the joke. A tap changes the joke and plays the duck again.
 - **Duck:** a round rubber duck seen from the front, with wide-set eyes, a small soft bill and pink cheeks. Its own mark is the hat: a tiny red bucket with a wire handle. The hat does a job in each phase (worn, slipping, standing under the leak, holding coins), so keep it in every new pose. Both wings are one shape, `wing()`: turn it, never redraw or resize it. Only the face changes the mood.
 - **Money:** one small text link, "Add money left", until the user taps it. Then the form pops up as a small bucket: a red lip with a yellow pin on the left and a yellow close button on the right, and the field inside. A saved average shows on a plain card with an Update button. It is hidden on payday.
-- **Joke:** a white speech bubble above the scene. Lines come from `jokes.js` in random order, and none repeats until all in the phase have been shown.
+- **Joke:** a white speech bubble above the scene. Its tail points to the side where the duck is: left, or right when almost broke. Lines come from `jokes.js` in random order, and none repeats until all in the phase have been shown.
 - **Low average:** under 50 THB a day, the card turns red with white text and a warning sign. This is the only strong colour besides the page itself.
-- **Error:** red border and red text under the field. It clears when the user types.
+- **Error:** red border, red focus ring and red text under the field. It clears when the user types.
 
 ## Motion
 The duck floats, peeks, shivers or jumps once on opening and once per tap. Only its layer moves, by `transform`, so an old phone never redraws the picture. The money form grows up once from its bottom edge when opened. Nothing loops, and reduced motion turns it all off.

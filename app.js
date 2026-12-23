@@ -197,7 +197,8 @@
     var unit = (n === 1 ? 'day' : 'days') + ' until payday';
     var date = Payday.longDate(state.payday.day);
 
-    document.body.className = state.phase;
+    document.body.className = state.phase +
+      (state.payday.moved || !state.payday.checked ? ' extra' : ''); // one more line under the date
     drawBucket();
 
     $('unit').textContent = isPayday ? date : unit;

@@ -86,12 +86,13 @@ var Payday = (function () {
     };
   }
 
-  // Returns the amount in satang (whole number), or null if it is not valid.
+  // Returns the amount in satang (whole number), null if it is not a number,
+  // or Infinity if it has more than 6 digits before the point.
   function parseAmount(text) {
     var s = String(text).replace(/^\s+|\s+$/g, '');
     if (!/^(\d+|\d{1,3}(,\d{3})+)(\.\d{1,2})?$/.test(s)) { return null; }
     var bits = s.replace(/,/g, '').split('.');
-    if (bits[0].replace(/^0+/, '').length > 9) { return null; }
+    if (bits[0].replace(/^0+/, '').length > 6) { return Infinity; }
     var satang = ((bits[1] || '') + '00').slice(0, 2);
     return parseInt(bits[0], 10) * 100 + parseInt(satang, 10);
   }

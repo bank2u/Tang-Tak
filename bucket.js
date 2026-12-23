@@ -40,8 +40,10 @@ var Bucket = (function () {
     return '<path d="' + d + '" fill="' + color + '"' +
       (width ? ' stroke="' + INK + '" stroke-width="' + width + '"' : '') + '/>';
   }
-  function line(d, color, width) {
-    return '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + width + '"/>';
+  // dash is optional. Ends are round, so '0 14' makes a row of beads.
+  function line(d, color, width, dash) {
+    return '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + width + '"' +
+      (dash ? ' stroke-dasharray="' + dash + '"' : '') + '/>';
   }
   function dot(x, y, r, color, width) {
     return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + color + '"' +
@@ -77,17 +79,21 @@ var Bucket = (function () {
 
   // What a theme may draw with, and the one place that asks it to.
   var PEN = { fill: fill, line: line, dot: dot, oval: oval, move: move, drop: drop, cloud: cloud };
-  function dress(theme, part) { return theme && theme[part] ? theme[part](PEN) : ''; }
+  function dress(theme, part, tint) { return theme && theme[part] ? theme[part](PEN, tint) : ''; }
 
   // The bucket's own paint, used when there is no theme.
   var BLUE = { wall: '#5f97ff', inside: '#1b3585', insideShine: '#3352ad', lip: '#ff4f64', lipShine: '#ffb3bd', grip: '#ffd43b' };
   function paint(state) { return state.theme ? state.theme.colors : BLUE; }
 
-  // A flag with a word from Letters.outline: small on the handle, big on payday.
-  function flag(word, x, y, turn, size) {
-    var scale = 76 / word.width;
-    return move('translate(' + x + ' ' + y + ') rotate(' + turn + ') scale(' + size + ')', fill('M-48 -20H48L41 0L48 20H-48L-41 0Z', '#ff4f64', 5) +
-      move('translate(-38 ' + 72 * scale + ') scale(' + scale + ')', line(word.path, INK, 7 / scale) + fill(word.path, '#fff')));
+  // A folded ribbon with a word from Letters.outline: small on the handle, big on payday.
+  function ribbon(word, x, y, turn, size) {
+    var scale = 72 / word.width;
+    return move('translate(' + x + ' ' + y + ') rotate(' + turn + ') scale(' + size + ')',
+      fill('M-36 -10L-61 -13L-53 3L-61 19L-36 22ZM36 -10L61 -13L53 3L61 19L36 22Z', '#d42f4b', 4.5) +
+      fill('M-45 14L-36 23V12ZM45 14L36 23V12Z', '#8f1f38', 4) +
+      fill('M-46 -18Q0 -25 46 -18V16Q0 9 -46 16Z', '#ff4f64', 4.5) +
+      line('M-40 -13.5Q0 -19.5 40 -13.5M-40 10.5Q0 4.5 40 10.5', '#ffd43b', 2) +
+      move('translate(-36 ' + 65 * scale + ') scale(' + scale + ')', line(word.path, INK, 6 / scale) + fill(word.path, '#fff')));
   }
 
   /* ---- Back ---- */
@@ -103,8 +109,9 @@ var Bucket = (function () {
     var phase = state.phase;
     var low = phase === 'low';
     var color = paint(state);
-    var art = (dress(state.theme, 'sky') || cloud(48, 62, 1, SKY[phase][0]) + cloud(326, 34, 0.85, SKY[phase][0])) +
-      oval(180, 396, 142, 14, SKY[phase][1]);
+    var art = (dress(state.theme, 'sky', SKY[phase]) || cloud(48, 62, 1, SKY[phase][0]) + cloud(326, 34, 0.85, SKY[phase][0])) +
+      oval(180, 396, 142, 14, SKY[phase][1]) + dress(state.theme, 'left', SKY[phase]) +
+      (low ? '' : dress(state.theme, 'right', SKY[phase])); // the sad duck stands at the right
     if (low) {
       art += fill('M196 402C188 388 232 382 268 388C306 380 362 390 350 405C342 418 232 420 196 402Z', '#5cc8ff', 5) +
         line('M222 405q20 5 40 1', '#fff', 4);
@@ -124,7 +131,7 @@ var Bucket = (function () {
         line('M250 106q16 -7 30 0M66 110q12 -6 22 -1', '#fff', 4));
     }
     if (state.bonus && phase !== 'payday') { // the broken end of the handle must stay in sight
-      art += low ? flag(state.bonus, 184, 58, 5, 1) : flag(state.bonus, 312, 40, 9, 1);
+      art += low ? ribbon(state.bonus, 184, 56, 5, 0.9) : ribbon(state.bonus, 314, 42, 9, 0.92);
     }
     return art;
   }
@@ -280,6 +287,8 @@ var Bucket = (function () {
     var low = phase === 'low';
     var party = phase === 'payday';
     var color = paint(state);
+    var trim = dress(state.theme, 'trim');
+    if (trim) { trim = '<g class="trim">' + trim + '</g>'; }
     var art = '';
     if (party) {
       art += coin(66, 114, 21, -20) + coin(102, 122, 21, 12) + coin(292, 104, 23, 20) + coin(260, 95, 23, -8) +
@@ -295,7 +304,7 @@ var Bucket = (function () {
       '<path d="M54 146C58 230 66 300 80 366L98 372C84 300 76 230 74 150Z" fill="#fff" opacity=".38"/>') + line(BODY, INK, 6);
     // the lip
     art += fill('M32 108A148 31 0 0 0 328 108L326 129A148 34 0 0 1 34 129Z', color.lip, 6) +
-      line('M52 132Q92 147 150 151', color.lipShine, 5.5) + dot(36, 112, 12, color.grip, 5) + dot(324, 112, 12, color.grip, 5);
+      line('M52 132Q92 147 150 151', color.lipShine, 5.5) + trim + dot(36, 112, 12, color.grip, 5) + dot(324, 112, 12, color.grip, 5);
     if (phase === 'fresh') {
       art += fill('M282 124C304 118 316 122 314 136C314 156 306 160 306 178C305 192 291 192 291 178C291 164 285 160 284 150C282 140 276 130 282 124Z', '#5cc8ff', 5) +
         line('M291 136q-2 8 0 14', '#fff', 4);
@@ -303,7 +312,7 @@ var Bucket = (function () {
     if (phase === 'middle') {
       art += move('translate(118 121) scale(1.16)', wings(40, 0, -78));
     }
-    art += party && state.bonus ? number(state.text, low, 234) + flag(state.bonus, 180, 340, -3, 1.9) : number(state.text, low, 262);
+    art += party && state.bonus ? number(state.text, low, 234) + ribbon(state.bonus, 180, 340, -3, 1.72) : number(state.text, low, 262);
     if (low) {
       art += line('M304 140L286 166L302 188L282 212L291 236', INK, 5.5) + line('M302 188L313 193M286 166L277 163', INK, 4.5) +
         move('translate(293 180) rotate(-32)', '<rect x="-29" y="-11" width="58" height="22" rx="11" fill="#ffc9a0" stroke="' + INK + '" stroke-width="4.5"/>' +

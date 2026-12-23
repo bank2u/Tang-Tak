@@ -14,8 +14,8 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 
 const [out, ...asked] = process.argv.slice(2);
 if (!out) { console.error('Give the picture a file name: sheet.js out.png [theme ...]'); process.exit(1); }
-const names = asked.length ? asked : Object.keys(Themes.LIST);
-const unknown = names.filter((n) => n !== 'plain' && !Themes.LIST[n]);
+const names = asked.length ? asked : Object.keys(Themes.NAMES);
+const unknown = names.filter((n) => n !== 'plain' && !Themes.NAMES[n]);
 if (unknown.length) { console.error('No such theme: ' + unknown.join(', ')); process.exit(1); }
 
 // A month the theme is really worn in, so the bonus flag shows where it will show.
@@ -44,6 +44,7 @@ const daysOf = (name) => {
     const shots = await Promise.all(daysOf(name).map(async (day, i) => {
       const page = await context.newPage();
       await page.goto(`${url}?today=${day}&theme=${name}`);
+      await page.waitForSelector('#app:not([hidden])');
       if (i === 1 || i === 2) { await page.click('#add'); } // the form wears the theme too
       const image = (await page.screenshot()).toString('base64');
       await page.close();

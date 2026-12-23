@@ -68,6 +68,41 @@
     }
   }
 
+  /* ---- Theme. Only the file for the running cycle is loaded. ---- */
+
+  function askedName() { return askedTheme && askedTheme[1]; }
+
+  function loadTheme(name, done) {
+    if (!Themes.isMissing(name)) { done(); return; }
+    var script = document.createElement('script');
+    script.src = 'themes/' + name + '.js';
+    script.onload = script.onerror = done;
+    document.head.appendChild(script);
+  }
+
+  // The theme came after the page was drawn, so put it on now.
+  function dress() {
+    var next = Themes.forCycle(state.payday.cycle, askedName());
+    if (next.name === look.name) { return; }
+    look = next;
+    jokePile = [];
+    drawBucket();
+    paintForm();
+  }
+
+  // For offline use sw.js keeps this theme, and near the end of the cycle the next one too.
+  function keepThemes() {
+    var worker = navigator.serviceWorker.controller;
+    if (!worker || !state) { return; }
+    var cycles = [state.payday.cycle];
+    if (state.phase === 'low' || state.phase === 'payday') {
+      cycles.push(Payday.status(state.payday.day + 1, BANK_HOLIDAYS).payday.cycle);
+    }
+    worker.postMessage({ themes: cycles.map(function (cycle) { return Themes.nameFor(cycle); }).filter(function (name) {
+      return Themes.NAMES.hasOwnProperty(name);
+    }) });
+  }
+
   /* ---- Bucket ---- */
 
   function drawBucket() {
@@ -107,6 +142,20 @@
     box.height = 420 * scale + 'px';
     box.left = (width - 360 * scale) / 2 + 'px';
     box.top = (height - 420 * scale) / 2 + 'px';
+  }
+
+  // A phone keyboard covers the page (iOS, new Android) or makes it shorter (old
+  // Android). Either way the app moves into the part that can still be seen.
+  function fitView() {
+    var view = window.visualViewport;
+    var height = view ? view.height : window.innerHeight;
+    var isZoomed = !!view && view.scale > 1.05;
+    var isTyping = document.activeElement === $('amount') && !isZoomed && height < screen.height * 0.72;
+    var app = $('app').style;
+    document.documentElement.classList[isTyping ? 'add' : 'remove']('typing');
+    app.height = isTyping ? height + 'px' : '';
+    app.top = isTyping ? (view ? view.pageTop : window.pageYOffset) + 'px' : '';
+    fitScene();
   }
 
   // Only the duck moves, on its own layer, so the big picture is never redrawn.
@@ -159,7 +208,7 @@
         Payday.shortDate(balance.day) + (savedToDevice ? '' : '. Not saved on this device.');
     }
     $('money').className = 'money' + (isOpen ? ' open' : isTight ? ' tight' : hasBalance ? '' : ' closed');
-    fitScene();
+    fitView();
   }
 
   function setError(text) {
@@ -169,13 +218,19 @@
     $('amount').setAttribute('aria-invalid', text ? 'true' : 'false');
   }
 
+  // Says what is wrong with the typed amount, or '' if it can be saved.
+  function amountError(satang) {
+    return satang === null ? 'Enter an amount of 0 or more' : satang === Infinity ? 'Use up to 6 digits' : '';
+  }
+
   function onSave(event) {
     event.preventDefault();
     render(); // midnight may have passed while typing
     if (state.phase === 'payday') { return; }
     var satang = Payday.parseAmount($('amount').value);
-    if (satang === null) {
-      setError('Enter an amount of 0 or more');
+    var problem = amountError(satang);
+    if (problem) {
+      setError(problem);
       $('amount').focus();
       return;
     }
@@ -207,7 +262,7 @@
     var isTyping = !$('form').hidden; // keep the form open if the day changes
 
     state = Payday.status(now, BANK_HOLIDAYS);
-    look = Themes.forCycle(state.payday.cycle, askedTheme && askedTheme[1]);
+    look = Themes.forCycle(state.payday.cycle, askedName());
     dropOldBalance();
 
     var isPayday = state.phase === 'payday';
@@ -238,6 +293,9 @@
     document.querySelector('meta[name="theme-color"]').content =
       getComputedStyle(document.body).backgroundColor;
     playDuck();
+    if (Themes.isMissing(Themes.nameFor(state.payday.cycle, askedName()))) { // a new cycle, or a slow network
+      loadTheme(Themes.nameFor(state.payday.cycle, askedName()), dress);
+    }
   }
 
   function waitForMidnight() {
@@ -260,22 +318,37 @@
   $('add').addEventListener('click', openForm);
   $('update').addEventListener('click', openForm);
   $('cancel').addEventListener('click', onCancel);
-  $('amount').addEventListener('input', function () { setError(''); });
+  $('amount').addEventListener('input', function () { // too long shows at once, the rest waits for Save
+    setError(Payday.parseAmount(this.value) === Infinity ? amountError(Infinity) : '');
+  });
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden) { wake(); }
   });
   window.addEventListener('pageshow', wake);
-  window.addEventListener('resize', fitScene);
+  window.addEventListener('resize', fitView);
+  // Not on blur: a tap on Save blurs the field first, and the button must not move away.
+  $('amount').addEventListener('focus', fitView);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', fitView);
+    window.visualViewport.addEventListener('scroll', fitView);
+  }
 
   Array.prototype.forEach.call(document.querySelectorAll('[data-letters]'), function (el) {
     draw(el, el.textContent);
   });
   loadBalance();
-  wake();
+
+  // Wait a moment for the theme, so the bucket does not change its clothes in view.
+  // The number must not wait long: after a second the plain app shows.
+  function start() { wake(); dress(); }
+  loadTheme(Themes.nameFor(Payday.status(today(), BANK_HOLIDAYS).payday.cycle, askedName()), start);
+  if (!state) { setTimeout(start, 1000); }
 
   if ('serviceWorker' in navigator && !preview && /^http/.test(location.protocol)) {
     try {
       navigator.serviceWorker.register('sw.js')['catch'](function () {});
+      window.addEventListener('load', keepThemes);
+      navigator.serviceWorker.addEventListener('controllerchange', keepThemes); // the first visit
     } catch (e) { /* no offline mode, the page still works */ }
   }
 }());

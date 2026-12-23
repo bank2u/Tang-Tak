@@ -5,26 +5,28 @@ description: Add, remove, change or schedule the seasonal themes of Tang Tak (Ch
 
 # Tang Tak themes
 
-Everything is in `themes.js`: `LIST` has the themes, `CALENDAR` says which payday month wears which, `BONUS` is the flag. The app, the preview page and the tests all read that file, so a theme never needs a change anywhere else. If you find yourself editing `app.js` or `sw.js` for one theme, stop: the idea does not fit the system, so talk to the user first.
+Each theme is one file, `themes/<name>.js`. `themes.js` has the rest: `NAMES` lists the themes, `CALENDAR` says which payday month wears which, `BONUS` is the ribbon, and some shapes are shared there. The app loads only the theme of the running cycle, and near the end of a cycle it saves the next one for offline use, so more themes do not make the app slower. A theme never needs a change anywhere else. If you find yourself editing `app.js` or `sw.js` for one theme, stop: the idea does not fit the system, so talk to the user first.
 
 ## What a theme may touch, and why
 
 | May change | Must stay |
 |---|---|
 | Bucket paint, form lip and button (`colors`) | Page colour: it tells the phase |
-| Sky behind the bucket (`sky`) | Water level and water colour: it is the time left |
+| Sky behind the bucket, things beside it, the lip (`sky`, `left`, `right`, `trim`) | Water level and water colour: it is the time left |
 | Costume on the duck (`behind`, `face`) | The number: it is the answer people open the app for |
 | Extra jokes (`jokes`) | The duck's red bucket hat, eyes and brows: they are its identity and mood |
 
-No picture files, fonts or endless motion. Shapes cost about 0.3-0.5 KB per theme; one picture costs more than the whole app.
+No picture files, fonts or endless motion. A theme is about 1.5-2 KB; one picture costs more than the whole app.
 
 ## Add a theme
 
-1. Read one existing theme in `LIST` that is close to the idea, and `DUCK.md` for the character.
-2. Add the entry. The name is lowercase letters or digits.
-   - `label`: the Thai name that preview.html shows.
+1. Read the file of a theme that is close to the idea, and `DUCK.md` for the character.
+2. Copy that file to `themes/<name>.js` and change it. The name is lowercase letters or digits. Add it to `NAMES` in `themes.js` with its Thai name, which preview.html shows.
    - `colors`: all seven keys. `lip` and `button` carry dark ink text, so keep them light. `wall` must stand out from the blue water. Do not give `lip`, `button` and `grip` the same colour, or the form turns into one blob.
-   - `sky(pen)`: the scene is 360x420 and the bucket covers most of it. The handle runs from 36,104 up over the middle and down to 324,104, and cuts through anything it meets. Safe places are the two top corners (x under 45 or over 315, y 10 to 60), and a thin strip down each side (x under 25 or over 338, y above 270 on the right, because the sad duck stands below that). Payday months 12 and 01 have the BONUS flag in the top right corner, so leave that free there. In landscape the speech bubble is just above y 0.
+   - What makes a theme look finished: a few big, bold things instead of many small ones. Give every main piece the dark outline (4.5-5), a darker side at the right and a short white shine at the upper left, like the bucket. Use one big quiet shape behind the bucket, one hero at each side of the ground, and one trim on the lip. Thin lines, loose dots and tiny pieces look like an afterthought.
+   - `sky(pen, tint)`: draw the big quiet shape in `tint[0]` (light beams, a moon, a splash). It must have a finished edge: stop it above the ground, not at a cut. The scene is 360x420 and the bucket covers most of it. The handle runs from 36,104 up over the middle and down to 324,104, and cuts through anything it meets. Safe places are the two top corners (x -14 to 45 or 315 to 374, y 10 to 60), and a thin strip down each side (x under 25 or over 338). Below x -16 or above 376 the edge of a phone cuts it. Payday months 12 and 01 have the BONUS flag in the top right corner, so leave that free there. In landscape the speech bubble is just above y 0.
+   - `left(pen, tint)` and `right(pen, tint)`: one thing on the ground at each side, about 60 wide and 110 high, standing on y 395-405. `right` is not drawn when the user is almost broke, because the sad duck stands there.
+   - `trim(pen)`: on the lip. `Themes.onLip(t)` gives a point on it, `Themes.LIP` is its line. The number is drawn on top and starts at about y 170, so stay above that.
    - `behind(pen)`: the head top is at 0,-90. In two of the four phases only the part above y -40 shows, so the costume must work around the head. The hat covers x -30 to 30 above y -80. When the user is almost broke the duck is small, with the leak on its left, so use one bold shape with its own colour: thin or orange tubes read as straws, and round brown ones as bear ears.
    - `face(pen)`: drawn under the eyes (x -28 and 28, y -48) and bill (0,-45). Stay off those.
    - `jokes`: 8 or more, 34 characters or fewer, simple English, about the bucket or the duck. Every phase tells them, so they must fit a full and an empty bucket. Never joke that the user is poor.
@@ -33,7 +35,7 @@ No picture files, fonts or endless motion. Shapes cost about 0.3-0.5 KB per them
 
 ## Remove a theme
 
-Delete its entry in `LIST` and its name in `CALENDAR`. An empty list is not allowed: delete the month instead, and that cycle is plain. Nothing is saved on phones, so there is nothing to clean up.
+Delete its file, its line in `NAMES` and its name in `CALENDAR`. An empty list is not allowed: delete the month instead, and that cycle is plain. Nothing is saved on phones, so there is nothing to clean up.
 
 To rest a theme for a year, take it out of `CALENDAR` only. To switch everything off, set `LIVE` to `false`.
 

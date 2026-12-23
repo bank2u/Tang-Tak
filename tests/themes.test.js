@@ -8,8 +8,9 @@ const Themes = require('../themes.js');
 const Bucket = require('../bucket.js');
 const JOKES = require('../jokes.js');
 
-const names = Object.keys(Themes.LIST);
-const PARTS = ['sky', 'behind', 'face'];
+const names = Object.keys(Themes.NAMES);
+for (const name of names) { require(`../themes/${name}.js`); }
+const PARTS = ['sky', 'left', 'right', 'trim', 'behind', 'face'];
 const COLORS = ['wall', 'inside', 'insideShine', 'lip', 'lipShine', 'grip', 'button'];
 const INK = '#14264a';
 const WATER = '#2f63ee';
@@ -62,9 +63,8 @@ for (const name of names) {
     assert.deepStrictEqual(Object.keys(theme.colors).sort(), COLORS.slice().sort());
     for (const color of Object.values(theme.colors)) { assert.match(color, /^#[0-9a-f]{6}$/); }
     assert.ok(theme.behind || theme.face, 'the duck needs a costume');
-    assert.ok(theme.label, 'preview.html shows the label');
     assert.ok(distance(theme.colors.lip, theme.colors.button) >= 60, 'the close button melts into the lip');
-    for (const key of Object.keys(theme)) { assert.ok(['label', 'colors', 'jokes', ...PARTS].includes(key), key); }
+    for (const key of Object.keys(theme)) { assert.ok(['colors', 'jokes', ...PARTS].includes(key), key); }
   });
 
   test(`${name}: words on the form are readable, and the water shows on the wall`, () => {
@@ -92,7 +92,16 @@ test('jokes: 8 or more per theme, 34 characters or fewer, none told twice', () =
   assert.deepStrictEqual(all.filter((joke, i) => all.indexOf(joke) !== i), []);
 });
 
-test('themes.js stays under 8 KB compressed', () => {
-  const size = zlib.gzipSync(fs.readFileSync(path.join(__dirname, '../themes.js'))).length;
-  assert.ok(size <= 8192, size + ' bytes. Remove an old theme, or load themes one by one.');
+test('every theme has a file, a Thai name and nothing extra in the folder', () => {
+  const files = fs.readdirSync(path.join(__dirname, '../themes')).sort();
+  assert.deepStrictEqual(files, names.map((name) => name + '.js').sort());
+  assert.deepStrictEqual(Object.keys(Themes.LIST).sort(), names.slice().sort());
+  for (const name of names) { assert.match(Themes.NAMES[name], /[\u0e00-\u0e7f]/); }
+});
+
+test('small to load: themes.js and each theme stay under 3 KB compressed', () => {
+  for (const file of ['themes.js', ...names.map((name) => `themes/${name}.js`)]) {
+    const size = zlib.gzipSync(fs.readFileSync(path.join(__dirname, '..', file))).length;
+    assert.ok(size <= 3072, `${file}: ${size} bytes`);
+  }
 });

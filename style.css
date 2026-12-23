@@ -113,8 +113,13 @@ button { cursor: pointer; touch-action: manipulation; }
   border-radius: 22px 22px 0 0;
   background: var(--sheet);
 }
-/* Nothing entered yet: one button, no sheet */
-.money.closed { background: none; text-align: center; }
+/* Nothing entered yet: one small text link, no sheet */
+.money.closed {
+  padding-top: 0; padding-bottom: 6px;
+  padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+  background: none; text-align: center;
+}
+.link.add { margin: 0; padding: 0 16px; }
 /* Under 50 THB a day: a red sheet with a warning sign */
 .money.tight { background: var(--error); color: #fff; }
 .tight .button.quiet { border-color: #fff; color: #fff; }
@@ -157,7 +162,6 @@ button { cursor: pointer; touch-action: manipulation; }
 .error:not(:empty) { margin-top: 6px; }
 @media (hover: hover) {
   .button:hover { background: #1f3d69; }
-  .button.quiet:hover { background: var(--sheet); }
   .result .button.quiet:hover { background: var(--ground); }
   .tight .result .button.quiet:hover { background: #7f0c1f; }
 }

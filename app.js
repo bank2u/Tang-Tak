@@ -59,6 +59,7 @@
   };
 
   var KEY = 'tangtak.balance';
+  var TIGHT_BAHT = 50; // an average below this turns the money sheet red
   var WATER_TOP = 104;
   var WATER_BOTTOM = 312;
 
@@ -165,22 +166,23 @@
 
   function drawMoney(editing) {
     var isPayday = state.phase === 'payday';
-    show($('money'), !isPayday);
-    if (isPayday) { return; }
-
+    var isOpen = editing && !isPayday;
     var hasBalance = !!balance && balance.day < state.payday.day;
-    show($('form'), editing || !hasBalance);
-    show($('result'), hasBalance && !editing);
-    show($('cancel'), hasBalance);
-    show($('optional'), !hasBalance);
+    var isTight = false;
+    show($('money'), !isPayday);
+    show($('form'), isOpen);
+    show($('add'), !hasBalance && !isOpen);
+    show($('result'), hasBalance && !isOpen);
     setError('');
 
     if (hasBalance) {
       var perDay = Payday.average(balance.satang, balance.day, state.payday.day);
+      isTight = perDay < TIGHT_BAHT && !isOpen;
       $('average').textContent = 'Average ' + Payday.formatBaht(perDay * 100) + ' THB/day';
       $('from').textContent = 'From ' + Payday.formatBaht(balance.satang) + ' THB on ' +
         Payday.shortDate(balance.day) + (savedToDevice ? '' : '. Not saved on this device.');
     }
+    $('money').className = 'money' + (isTight ? ' tight' : !hasBalance && !isOpen ? ' closed' : '');
   }
 
   function setError(text) {
@@ -205,9 +207,9 @@
     $('update').focus();
   }
 
-  function onUpdate() {
+  function openForm() {
     drawMoney(true);
-    $('amount').value = Payday.formatBaht(balance.satang);
+    $('amount').value = balance ? Payday.formatBaht(balance.satang) : '';
     $('amount').focus();
     $('amount').select();
   }
@@ -215,7 +217,7 @@
   function onCancel() {
     $('amount').value = '';
     drawMoney(false);
-    $('update').focus();
+    $(balance ? 'update' : 'add').focus();
   }
 
   /* ---- Page ---- */
@@ -223,6 +225,7 @@
   function render() {
     var now = today();
     if (state && state.today === now) { return; }
+    var isTyping = !$('form').hidden; // keep the form open if the day changes
 
     state = Payday.status(now, BANK_HOLIDAYS);
     dropOldBalance();
@@ -250,7 +253,7 @@
     jokeIndex = state.today;
     tellJoke();
     $('bucket').setAttribute('aria-label', LOOKS[state.phase] + '. Tap for another joke.');
-    drawMoney(false);
+    drawMoney(isTyping);
     show($('app'), true);
     document.querySelector('meta[name="theme-color"]').content =
       getComputedStyle(document.body).backgroundColor;
@@ -280,7 +283,8 @@
     slosh();
   });
   $('form').addEventListener('submit', onSave);
-  $('update').addEventListener('click', onUpdate);
+  $('add').addEventListener('click', openForm);
+  $('update').addEventListener('click', openForm);
   $('cancel').addEventListener('click', onCancel);
   $('amount').addEventListener('input', function () { setError(''); });
   document.addEventListener('visibilitychange', function () {

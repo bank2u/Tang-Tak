@@ -90,8 +90,9 @@ Flat. No shadows except the bucket's oval on the ground.
 Soft and thick, like moulded plastic. Lines in the drawing have round ends.
 
 ## Components
-- **Bucket:** one large button. A tap changes the joke and moves the water.
-- **Money sheet:** attached to the bottom edge, pale and quiet. It shows a form, or the average with an Update button. It is hidden on payday.
+- **Bucket:** one large button, with no icon or hint next to the joke. A tap changes the joke and moves the water.
+- **Money:** one outlined button, "Add money left", until the user taps it. Then a pale sheet at the bottom edge shows the form, or the average with an Update button. It is hidden on payday.
+- **Low average:** under 50 THB a day, the sheet turns red with white text and a warning sign. This is the only strong colour besides the page itself.
 - **Error:** red border and red text under the field. It clears when the user types.
 
 ## Motion

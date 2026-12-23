@@ -23,7 +23,9 @@ const server = http.createServer((req, res) => {
   let failed = 0;
   const errors = [];
 
-  const test = async (name, options, run) => {
+  const jobs = [];
+  const test = (name, options, run) => jobs.push(() => runTest(name, options, run));
+  const runTest = async (name, options, run) => {
     const context = await browser.newContext({ ...phone, serviceWorkers: 'block', ...options });
     context.on('weberror', (e) => errors.push(`${name}: ${e.error()}`));
     try { await run(context); console.log('ok   ' + name); }
@@ -38,12 +40,14 @@ const server = http.createServer((req, res) => {
   };
   const text = (page, id) => page.locator('#' + id).innerText();
   const save = async (page, value) => {
-    if (await page.locator('#update').isVisible()) { await page.click('#update'); }
+    for (const id of ['#add', '#update']) {
+      if (await page.locator(id).isVisible()) { await page.click(id); }
+    }
     await page.fill('#amount', value);
     await page.click('[type=submit]');
   };
 
-  await test('one cycle: save, reopen, update, payday, new cycle', {}, async (context) => {
+  test('one cycle: save, reopen, update, payday, new cycle', {}, async (context) => {
     let page = await open(context, '2026-12-23T09:00:00');
     assert.match(await page.textContent('#summary'), /^2 days until payday, Fri 25 Dec$/);
     await save(page, '1,000');
@@ -70,11 +74,11 @@ const server = http.createServer((req, res) => {
 
     page = await open(context, '2026-12-26T09:00:00');
     assert.match(await page.textContent('#summary'), /^30 days/);
-    assert.ok(await page.locator('#form').isVisible());
+    assert.ok(await page.locator('#add').isVisible());
     assert.strictEqual(await page.evaluate(() => localStorage.length), 0);
   });
 
-  await test('moved paydays', {}, async (context) => {
+  test('moved paydays', {}, async (context) => {
     for (const [date, days, payday] of [['2027-04-20', 3, 'Fri 23 Apr'], ['2027-10-20', 2, 'Fri 22 Oct']]) {
       const page = await open(context, date + 'T09:00:00');
       assert.match(await page.textContent('#summary'), new RegExp(`^${days} days until payday, ${payday}`));
@@ -83,8 +87,9 @@ const server = http.createServer((req, res) => {
     }
   });
 
-  await test('wrong amounts show an error and keep the old balance', {}, async (context) => {
+  test('wrong amounts show an error and keep the old balance', {}, async (context) => {
     const page = await open(context, '2026-12-23T09:00:00');
+    await page.click('#add');
     for (const bad of ['abc', '', '-5', '1.234']) {
       await page.fill('#amount', bad);
       await page.click('[type=submit]');
@@ -98,14 +103,44 @@ const server = http.createServer((req, res) => {
     assert.strictEqual(await text(page, 'average'), 'Average 0 THB/day');
   });
 
-  await test('an open page changes at Thai midnight, on a phone in another time zone', { timezoneId: 'America/New_York' }, async (context) => {
+  test('the form stays closed until asked for', {}, async (context) => {
+    const page = await open(context, '2026-12-23T09:00:00');
+    assert.ok(!(await page.locator('#form').isVisible()));
+    await page.click('#add');
+    assert.strictEqual(await page.evaluate(() => document.activeElement.id), 'amount');
+    await page.click('#cancel');
+    assert.ok(!(await page.locator('#form').isVisible()));
+    assert.strictEqual(await page.evaluate(() => document.activeElement.id), 'add');
+  });
+
+  test('an average under 50 THB/day is shown as a warning', {}, async (context) => {
+    const page = await open(context, '2026-12-23T09:00:00'); // 2 days left
+    for (const [amount, average, tight] of [['100', 50, false], ['99.99', 49, true], ['0', 0, true], ['1000', 500, false]]) {
+      await save(page, amount);
+      assert.strictEqual(await text(page, 'average'), `Average ${average} THB/day`);
+      assert.strictEqual(await page.locator('#warning').isVisible(), tight, amount);
+      assert.strictEqual(await page.locator('.money.tight').count(), tight ? 1 : 0, amount);
+    }
+  });
+
+  test('typing survives midnight', {}, async (context) => {
+    const page = await open(context, '2026-12-23T23:59:30');
+    await page.click('#add');
+    await page.fill('#amount', '300');
+    await page.clock.fastForward(40000);
+    await page.click('[type=submit]');
+    assert.strictEqual(await text(page, 'average'), 'Average 300 THB/day');
+    assert.strictEqual(await text(page, 'from'), 'From 300 THB on 24 Dec');
+  });
+
+  test('an open page changes at Thai midnight, on a phone in another time zone', { timezoneId: 'America/New_York' }, async (context) => {
     const page = await open(context, '2026-12-24T23:59:30');
     assert.match(await page.textContent('#summary'), /^1 day/);
     await page.clock.fastForward(40000);
     assert.match(await page.textContent('#summary'), /^YAY/);
   });
 
-  await test('blocked storage does not break the app', {}, async (context) => {
+  test('blocked storage does not break the app', {}, async (context) => {
     await context.addInitScript(() => {
       Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });
     });
@@ -115,14 +150,14 @@ const server = http.createServer((req, res) => {
     assert.match(await text(page, 'from'), /Not saved on this device/);
   });
 
-  await test('tapping the bucket changes the joke', {}, async (context) => {
+  test('tapping the bucket changes the joke', {}, async (context) => {
     const page = await open(context, '2026-12-23T09:00:00');
     const before = await text(page, 'joke');
     await page.tap('#bucket');
     assert.notStrictEqual(await text(page, 'joke'), before);
   });
 
-  await test('no scrolling at 360x640, and targets are 44px or more', {}, async (context) => {
+  test('no scrolling at 360x640, and targets are 44px or more', {}, async (context) => {
     for (const date of ['2026-12-26', '2027-01-10', '2026-12-23', '2026-12-25', '2027-10-20', '2028-01-04']) {
       const page = await context.newPage();
       await page.goto(`${url}?today=${date}`);
@@ -132,8 +167,10 @@ const server = http.createServer((req, res) => {
       });
       assert.ok(await fits(), date);
       if (date !== '2026-12-25') {
-        await page.click('[type=submit]');
+        await save(page, '');
         assert.ok(await fits(), date + ' with error');
+        await save(page, '10');
+        assert.ok(await fits(), date + ' with a low average');
         await save(page, '999,999,999.99');
         assert.ok(await fits(), date + ' with a long amount');
         await page.click('#update');
@@ -146,21 +183,22 @@ const server = http.createServer((req, res) => {
     }
   });
 
-  await test('preview days follow one cycle and leave the real balance alone', {}, async (context) => {
+  test('preview days follow one cycle and leave the real balance alone', {}, async (context) => {
     const page = await context.newPage();
     await page.goto(url + 'preview.html');
     const app = page.frameLocator('#phone');
+    await app.locator('#add').click();
     await app.locator('#amount').fill('1000');
     await app.locator('[type=submit]').click();
     await page.click('#d2026-12-24');
     await app.getByText('Average 500 THB/day').waitFor();
     await app.getByText('From 1,000 THB on 23 Dec').waitFor();
     await page.click('#d2026-12-26');
-    await app.locator('#form').waitFor();
+    await app.locator('#add').waitFor();
     assert.strictEqual(await page.evaluate(() => localStorage.length), 0);
   });
 
-  await test('works offline after the first visit', { serviceWorkers: 'allow' }, async (context) => {
+  test('works offline after the first visit', { serviceWorkers: 'allow' }, async (context) => {
     let page = await context.newPage();
     await page.goto(url);
     await page.evaluate(() => navigator.serviceWorker.ready);
@@ -172,6 +210,11 @@ const server = http.createServer((req, res) => {
     assert.match(await page.textContent('#summary'), /payday/);
     assert.notStrictEqual(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgba(0, 0, 0, 0)');
   });
+
+  // Four at a time. The offline test cuts server connections, so it runs alone.
+  const offline = jobs.pop();
+  await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) { await jobs.shift()(); } }));
+  await offline();
 
   await browser.close();
   server.close();

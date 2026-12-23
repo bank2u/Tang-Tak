@@ -21,7 +21,7 @@
   <h1 id="summary" class="sr-only"></h1>
 
   <button id="bucket" class="bucket" type="button">
-    <span class="joke"><span id="joke" aria-live="polite"></span><svg class="again" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><path d="M16 10a6 6 0 1 1-1.9-4.4M16.2 2.6v3.9h-3.9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <span id="joke" class="joke" aria-live="polite"></span>
     <span class="art">
       <svg viewBox="8 -14 324 350" aria-hidden="true" focusable="false">
         <defs>
@@ -82,7 +82,9 @@
     <p id="notice" class="notice" hidden></p>
 
     <section id="money" class="money" aria-label="Money left">
+      <button id="add" class="button quiet add" type="button" hidden>Add money left</button>
       <div id="result" class="result" hidden>
+        <svg id="warning" class="warning" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true" focusable="false"><path d="M16 4L29 27H3Z" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path class="mark" d="M16 12V19M16 24V24.1"/></svg>
         <div class="result-text">
           <p id="average" class="average"></p>
           <p id="from" class="from"></p>
@@ -91,8 +93,8 @@
       </div>
       <form id="form" novalidate hidden>
         <div class="form-top">
-          <label for="amount">Money left <span id="optional">(optional)</span></label>
-          <button id="cancel" class="link" type="button" hidden>Cancel</button>
+          <label for="amount">Money left</label>
+          <button id="cancel" class="link" type="button">Cancel</button>
         </div>
         <div class="row">
           <span class="field">

@@ -69,7 +69,6 @@ button { cursor: pointer; touch-action: manipulation; }
   padding-top: calc(8px + env(safe-area-inset-top, 0px));
   font-size: 17px; font-weight: 600; line-height: 1.25;
 }
-.again { flex: none; margin-left: 8px; }
 .art { position: relative; flex: 1 1 auto; display: block; }
 .art svg {
   position: absolute; top: 0; left: 0; width: 100%; height: 100%;
@@ -114,13 +113,23 @@ button { cursor: pointer; touch-action: manipulation; }
   border-radius: 22px 22px 0 0;
   background: var(--sheet);
 }
+/* Nothing entered yet: one button, no sheet */
+.money.closed { background: none; text-align: center; }
+/* Under 50 THB a day: a red sheet with a warning sign */
+.money.tight { background: var(--error); color: #fff; }
+.tight .button.quiet { border-color: #fff; color: #fff; }
+.warning { display: none; flex: none; margin-right: 8px; }
+.tight .warning { display: block; }
+.result .button { min-width: 0; padding: 0 12px; }
+.warning .mark { stroke: var(--error); stroke-width: 3.4; stroke-linecap: round; }
+.tight :focus { outline-color: #fff; }
+
 .result, .row, .form-top { display: flex; align-items: center; }
-.result-text { flex: 1 1 auto; min-width: 0; margin-right: 12px; }
+.result-text { flex: 1 1 auto; min-width: 0; margin-right: 8px; }
 .average { font-size: 19px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; word-wrap: break-word; }
 .from { font-size: 14px; }
 .form-top { justify-content: space-between; min-height: 28px; }
 .form-top label { font-size: 15px; font-weight: 600; }
-#optional { font-weight: 400; }
 .link {
   min-height: 44px; margin: -8px -8px -8px 0; padding: 0 8px;
   border: 0; background: none; font-size: 15px; text-decoration: underline;
@@ -148,7 +157,9 @@ button { cursor: pointer; touch-action: manipulation; }
 .error:not(:empty) { margin-top: 6px; }
 @media (hover: hover) {
   .button:hover { background: #1f3d69; }
-  .button.quiet:hover { background: var(--ground); }
+  .button.quiet:hover { background: var(--sheet); }
+  .result .button.quiet:hover { background: var(--ground); }
+  .tight .result .button.quiet:hover { background: #7f0c1f; }
 }
 
 /* Payday: no money sheet, so the bucket and the words grow */

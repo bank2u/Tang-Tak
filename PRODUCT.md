@@ -44,7 +44,7 @@ Opened briefly, many times a month, indoors and outdoors, sometimes offline. The
 1. The number wins. Anything that makes it smaller or slower to find goes.
 2. The date must be right before the page is fun.
 3. Money stays optional, quiet and on the device.
-4. Jokes are about the bucket, never about the user being poor.
+4. Jokes are about the bucket or the duck, never about the user being poor.
 5. Old phones are the baseline, not an exception.
 
 ## Accessibility & Inclusion

@@ -2,37 +2,6 @@
 (function () {
   'use strict';
 
-  var JOKES = {
-    fresh: [
-      'Full bucket. Act natural.',
-      'Rich, for now.',
-      'New month, same noodles.',
-      'Treat yourself. Once.',
-      'Look at all this water.'
-    ],
-    middle: [
-      'Still floating.',
-      'Not rich. Not broke. Just wet.',
-      'The bucket is fine. Stop asking.',
-      'Put the cart down slowly.',
-      'Home cooking season is open.'
-    ],
-    low: [
-      'Small leak. Big feelings.',
-      'Noodles again? Classic.',
-      'Window shopping is free.',
-      'Has anyone seen some tape?',
-      'Hold on. Help is coming.'
-    ],
-    payday: [
-      'The bucket is back!',
-      'Bills first. Party second.',
-      'Full again. Do not shake.',
-      'Look who is rich today.',
-      'Fixed! Same bucket, new month.'
-    ]
-  };
-
   var LOOKS = {
     fresh: 'A duck in a tiny bucket hat floats in a full bucket and winks',
     middle: 'A sleepy duck leans on the bucket. The water is going down',
@@ -46,7 +15,8 @@
   // preview.html opens the app on a chosen day: index.html#today=2027-10-20
   var preview = /[?#&]today=(\d{4})-(\d\d)-(\d\d)/.exec(location.search + location.hash);
   var state = null;
-  var jokeIndex = 0;
+  var jokePile = [];   // shuffled jokes not told yet
+  var pilePhase = '';
   var midnightTimer = null;
   var balance = null;
   var savedToDevice = true;
@@ -128,9 +98,25 @@
     el.classList.add('move');
   }
 
+  function shuffle(list) {
+    var pile = list.slice();
+    var i, j, held;
+    for (i = pile.length - 1; i > 0; i -= 1) {
+      j = Math.floor(Math.random() * (i + 1));
+      held = pile[i]; pile[i] = pile[j]; pile[j] = held;
+    }
+    return pile;
+  }
+
+  // Random, but no joke comes back until all of them have been told.
   function tellJoke() {
-    var list = JOKES[state.phase];
-    $('joke').textContent = list[jokeIndex % list.length];
+    var last = $('joke').textContent;
+    if (!jokePile.length || pilePhase !== state.phase) {
+      jokePile = shuffle(JOKES[state.phase]);
+      pilePhase = state.phase;
+      if (jokePile[jokePile.length - 1] === last) { jokePile.unshift(jokePile.pop()); }
+    }
+    $('joke').textContent = jokePile.pop();
   }
 
   /* ---- Money ---- */
@@ -222,7 +208,6 @@
     $('notice').textContent = 'No bank holiday list for ' + state.payday.year +
       ' yet. Only weekends are checked.';
 
-    jokeIndex = state.today;
     tellJoke();
     $('bucket').setAttribute('aria-label', LOOKS[state.phase] + '. Tap for another joke.');
     drawMoney(isTyping);
@@ -246,7 +231,6 @@
   }
 
   $('bucket').addEventListener('click', function () {
-    jokeIndex += 1;
     tellJoke();
     playDuck();
   });

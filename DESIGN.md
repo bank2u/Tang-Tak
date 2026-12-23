@@ -100,7 +100,7 @@ Soft and thick, like a sticker. Outlines are 4 to 6 units wide in the 360x420 sc
 - **Scene:** `bucket.js` draws three stacked SVG layers: back, duck, front. One large button, with no icon or hint next to the joke. A tap changes the joke and plays the duck again.
 - **Duck:** a round rubber duck seen from the front, with wide-set eyes, a small soft bill and pink cheeks. Its own mark is the hat: a tiny red bucket with a wire handle. The hat does a job in each phase (worn, slipping, standing under the leak, holding coins), so keep it in every new pose. Both wings are one shape, `wing()`: turn it, never redraw or resize it. Only the face changes the mood.
 - **Money:** one small text link, "Add money left", until the user taps it. Then the form pops up as a small bucket: a red lip with a yellow pin on the left and a yellow close button on the right, and the field inside. A saved average shows on a plain card with an Update button. It is hidden on payday.
-- **Joke:** a white speech bubble above the scene.
+- **Joke:** a white speech bubble above the scene. Lines come from `jokes.js` in random order, and none repeats until all in the phase have been shown.
 - **Low average:** under 50 THB a day, the card turns red with white text and a warning sign. This is the only strong colour besides the page itself.
 - **Error:** red border and red text under the field. It clears when the user types.
 
@@ -110,7 +110,7 @@ The duck floats, peeks, shivers or jumps once on opening and once per tap. Only 
 ## Do's and Don'ts
 - **Do** check every change at 360x640 with "Moved from the 25th" and an error both showing.
 - **Do** put any new feeling into the duck, never on the bucket.
-- **Do** keep jokes about the bucket, under about 34 characters.
+- **Do** keep jokes about the bucket or the duck, 34 characters or fewer.
 - **Don't** add anything that makes the number smaller.
 - **Don't** use flex `gap`, `aspect-ratio`, `inset` or `dvh`: 2020 phones do not support them all.
 - **Don't** add web fonts or picture files to the page. The only pictures are the home screen icons that phones require.

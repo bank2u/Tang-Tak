@@ -75,3 +75,9 @@ test('amounts', () => {
   assert.strictEqual(P.formatBaht(1250050), '12,500.50');
   assert.strictEqual(P.formatBaht(123456700), '1,234,567');
 });
+
+test('jokes are short and never repeated', () => {
+  const all = [].concat(...Object.values(require('../jokes.js')));
+  assert.strictEqual(new Set(all).size, all.length);
+  assert.deepStrictEqual(all.filter((joke) => joke.length > 34), []);
+});

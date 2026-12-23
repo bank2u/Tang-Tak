@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const JOKES = require('../jokes.js');
 
 const ROOT = path.join(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
@@ -156,9 +157,13 @@ const server = http.createServer((req, res) => {
 
   test('tapping the bucket changes the joke', {}, async (context) => {
     const page = await open(context, '2026-12-23T09:00:00');
-    const before = await text(page, 'joke');
-    await page.tap('#bucket');
-    assert.notStrictEqual(await text(page, 'joke'), before);
+    const told = [await text(page, 'joke')];
+    for (let i = 1; i <= JOKES.low.length; i++) {
+      await page.tap('#bucket');
+      told.push(await text(page, 'joke'));
+    }
+    assert.deepStrictEqual(told.slice(0, -1).sort(), JOKES.low.slice().sort()); // each one once
+    assert.notStrictEqual(told[told.length - 1], told[told.length - 2]);
   });
 
   test('each phase has its own duck, inside the screen', {}, async (context) => {
@@ -197,6 +202,17 @@ const server = http.createServer((req, res) => {
     await page.getByLabel('Money left', { exact: true }).last().waitFor();
     await page.getByRole('button', { name: 'Cancel' }).click();
     assert.ok(await page.locator('#add').isVisible());
+  });
+
+  test('every joke fits on one line at 320px wide', { viewport: { width: 320, height: 568 } }, async (context) => {
+    const page = await open(context);
+    const long = await page.evaluate(() => {
+      const el = document.getElementById('joke');
+      const height = el.offsetHeight;
+      return [].concat(JOKES.fresh, JOKES.middle, JOKES.low, JOKES.payday)
+        .filter((joke) => { el.textContent = joke; return el.offsetHeight > height; });
+    });
+    assert.deepStrictEqual(long, []);
   });
 
   test('no scrolling at 360x640, and targets are 44px or more', {}, async (context) => {

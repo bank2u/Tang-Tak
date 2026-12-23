@@ -29,6 +29,7 @@ A year with no list is checked for weekends only, and the app says so. The lists
 |---|---|
 | `index.html`, `style.css`, `app.js` | The screen |
 | `bucket.js` | Draws the bucket, the number and the duck |
+| `jokes.js` | Speech bubble lines, 30 for each phase |
 | `letters.js` | Draws headings and button labels in the same letters as the number |
 | `payday.js` | Date and money rules |
 | `holidays.js` | Bank holidays by year |

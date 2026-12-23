@@ -17,9 +17,11 @@ python3 -m http.server 8000
 
 To install it or use it offline, host it over HTTPS (`localhost` also works).
 
+An installed app updates itself. It opens from the saved copy and fetches a new one behind it. An app that stays open checks when the user comes back, at most once an hour, and starts the new copy while it is hidden.
+
 ## Update the holidays
 
-Edit `holidays.js` once a year, and whenever a special bank holiday is announced. The list for the next year usually comes out in August, on the [Bank of Thailand site](https://www.bot.or.th/en/financial-institutions-holiday.html). Phones pick up the new file the second time the app is opened online.
+Edit `holidays.js` once a year, and whenever a special bank holiday is announced. The list for the next year usually comes out in August, on the [Bank of Thailand site](https://www.bot.or.th/en/financial-institutions-holiday.html). Phones pick up the new file by themselves, the next time the app is opened or left after a check.
 
 A year with no list is checked for weekends only, and the app says so. The lists now cover 2026 and 2027.
 

@@ -529,6 +529,56 @@ const server = http.createServer(async (req, res) => {
     }
   });
 
+  test('an app left open updates itself while it is hidden, and never in view', { serviceWorkers: 'allow' }, async (context) => {
+    const page = await open(context, '2026-12-23T09:00:00');
+    let asked = 0;
+    const count = (req) => { if (req.url === '/jokes.js') { asked++; } };
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.waitForFunction(() => navigator.serviceWorker.controller);
+    await page.reload(); // now the page comes from the saved copy
+    await page.waitForTimeout(400); // its own check ends
+    server.on('request', count);
+    const hide = (hidden) => page.evaluate((h) => {
+      Object.defineProperty(document, 'hidden', { value: h, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, hidden);
+    const marked = () => page.evaluate(() => !!window.mark);
+    const away = async () => { await hide(true); await page.waitForTimeout(400); await page.waitForLoadState(); };
+    try {
+      await page.evaluate(() => { window.mark = true; });
+      await away(); await hide(false); await page.waitForTimeout(300);
+      assert.strictEqual(asked, 0, 'no check within the hour');
+
+      await page.clock.fastForward(3700000);
+      await away(); await hide(false); await page.waitForTimeout(400);
+      assert.strictEqual(asked, 1, 'one check after an hour');
+      await away();
+      assert.ok(await marked(), 'nothing new, so no reload');
+
+      deployed['/jokes.js'] = fs.readFileSync(path.join(ROOT, 'jokes.js'), 'utf8') + ';window.newer = true;';
+      await page.clock.fastForward(3700000);
+      await hide(false);
+      await page.waitForFunction(async () => /newer/.test(await (await caches.match('jokes.js')).text()), null, { timeout: 5000 });
+      await page.waitForTimeout(300);
+      assert.ok(await marked(), 'no reload in view');
+      await page.click('#add');
+      await away();
+      assert.ok(await marked(), 'no reload while the form is open');
+      await hide(false);
+      await save(page, '1000');
+      await away();
+      assert.ok(!(await marked()) && await page.evaluate(() => window.newer), 'the new copy runs');
+      assert.strictEqual(await text(page, 'average'), 'Average 500 THB/day');
+      await page.evaluate(() => { window.mark = true; });
+      await page.waitForTimeout(400);
+      await away();
+      assert.ok(await marked(), 'one reload is enough');
+    } finally {
+      server.off('request', count);
+      delete deployed['/jokes.js'];
+    }
+  });
+
   test('works offline after the first visit', { serviceWorkers: 'allow' }, async (context) => {
     let page = await context.newPage();
     await page.goto(url);
@@ -542,8 +592,8 @@ const server = http.createServer(async (req, res) => {
     assert.notStrictEqual(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgba(0, 0, 0, 0)');
   });
 
-  // Four at a time. The last five change what the server does, so they run alone.
-  const alone = jobs.splice(-5);
+  // Four at a time. The last six change what the server does, so they run alone.
+  const alone = jobs.splice(-6);
   await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) { await jobs.shift()(); } }));
   for (const job of alone) { await job(); }
 

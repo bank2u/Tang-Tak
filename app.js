@@ -323,6 +323,26 @@
     if (state && !document.hidden) { wake(); } // no state: start() is still waiting for the theme
   }
 
+  /* ---- Updates. People leave an installed app open for days. ---- */
+
+  var CHECK_EVERY = 3600000; // an hour
+  var lastCheck = Date.now(); // opening the page is a check too, see sw.js
+  var isOutdated = false;     // sw.js has saved a newer copy than this page
+
+  function checkForUpdate() {
+    var worker = navigator.serviceWorker.controller;
+    if (!worker || isOutdated || Date.now() - lastCheck < CHECK_EVERY) { return; }
+    lastCheck = Date.now();
+    worker.postMessage({ check: true });
+  }
+
+  // The new copy starts when nobody is looking, so the page never blinks.
+  // Not in the middle of typing, and not if the amount lives only in this page.
+  function updateWhenHidden() {
+    if (!document.hidden) { checkForUpdate(); return; }
+    if (isOutdated && $('form').hidden && savedToDevice) { location.reload(); }
+  }
+
   $('bucket').addEventListener('click', function () {
     tellJoke();
     playDuck();
@@ -360,7 +380,16 @@
     try {
       navigator.serviceWorker.register('sw.js')['catch'](function () {});
       window.addEventListener('load', keepThemes);
-      navigator.serviceWorker.addEventListener('controllerchange', keepThemes); // the first visit
+      var hadWorker = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (hadWorker) { isOutdated = true; } // a new sw.js, so the page is from the old one
+        hadWorker = true;
+        keepThemes(); // for the first visit
+      });
+      navigator.serviceWorker.addEventListener('message', function (event) {
+        if (event.data && event.data.updated) { isOutdated = true; }
+      });
+      document.addEventListener('visibilitychange', updateWhenHidden);
     } catch (e) { /* no offline mode, the page still works */ }
   }
 }());

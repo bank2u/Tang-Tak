@@ -69,7 +69,7 @@ Each phase floods the page with one colour. The money sheet uses a pale tint of 
 |---|---|---|---|
 | Just paid | over 66% | sky | high water; duck winks over a cold drink |
 | Mid cycle | 34-66% | yellow | half full; sleepy duck leans on the lip |
-| Almost broke | 33% or less | orange | cracked, loose handle; worried duck catches the leak in its hat |
+| Almost broke | 33% or less | orange | cracked, loose handle; worried duck puts its hat under the leak |
 | Payday | 0 days | green | full of coins; happy duck, wings up, hat full of coins |
 
 **The Three Signals Rule.** A phase always shows in colour, water level and duck together, so it never depends on colour alone.
@@ -93,7 +93,7 @@ Soft and thick, like a sticker. Outlines are 4 to 6 units wide in the 360x420 sc
 
 ## Components
 - **Scene:** `bucket.js` draws three stacked SVG layers: back, duck, front. One large button, with no icon or hint next to the joke. A tap changes the joke and plays the duck again.
-- **Duck:** a round rubber duck seen from the front, with wide-set eyes, a small soft bill and pink cheeks. Its own mark is the hat: a tiny copy of the bucket, plaster included. The hat does a job in each phase (worn, slipping, catching the leak, holding coins), so keep the hat in every new pose. Only the face changes the mood.
+- **Duck:** a round rubber duck seen from the front, with wide-set eyes, a small soft bill and pink cheeks. Its own mark is the hat: a tiny red bucket with a wire handle. The hat does a job in each phase (worn, slipping, standing under the leak, holding coins), so keep it in every new pose. Both wings are one shape, `wing()`: turn it, never redraw or resize it. Only the face changes the mood.
 - **Money:** one small text link, "Add money left", until the user taps it. Then a pale sheet at the bottom edge shows the form, or the average with an Update button. It is hidden on payday.
 - **Low average:** under 50 THB a day, the sheet turns red with white text and a warning sign. This is the only strong colour besides the page itself.
 - **Error:** red border and red text under the field. It clears when the user types.

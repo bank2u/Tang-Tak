@@ -36,7 +36,7 @@
   var LOOKS = {
     fresh: 'A duck in a tiny bucket hat floats in a full bucket and winks',
     middle: 'A sleepy duck leans on the bucket. The water is going down',
-    low: 'The bucket is cracked. A worried duck catches the water in its hat',
+    low: 'The bucket is cracked. A worried duck catches the water in a tiny bucket',
     payday: 'A happy duck sits on a bucket full of coins'
   };
 

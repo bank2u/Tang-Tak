@@ -111,8 +111,7 @@ var Bucket = (function () {
 
   /* ---- Duck ----
    * Drawn from the front, centred on x=0 and standing on y=0. Its hat is a
-   * tiny copy of the big bucket, plaster included, and the hat has a different
-   * job in each phase.
+   * tiny bucket, and it has a different job in each phase.
    */
 
   var YELLOW = '#ffdd3d';
@@ -136,28 +135,42 @@ var Bucket = (function () {
       fill('M-19 -39C-20 -49 -9 -53 0 -50C9 -53 20 -49 19 -39C17 -32 7 -33 0 -35C-7 -33 -17 -32 -19 -39Z', '#ff8130', 4.5) +
       line('M-10 -45q3 -2 6 -1', '#ffc08f', 3));
   }
-  function wing(d) { return fill(d, '#ffe98a', 4.5); }
+  // The one wing. side is 1 for right, -1 for left; turn lifts the tip (degrees).
+  function wing(side, x, y, turn) {
+    return move('translate(' + side * x + ' ' + y + ') scale(' + side + ' 1) rotate(' + -turn + ')',
+      fill('M-4 -8C6 -15 27 -13 35 -1C31 12 10 15 -3 9C-10 5 -10 -4 -4 -8Z', '#ffe98a', 4.5));
+  }
+  function wings(x, y, turn) { return wing(-1, x, y, turn) + wing(1, x, y, turn); }
 
-  // The tiny bucket, opening at y=0 and bottom at y=-32.
+  var RIVETS = dot(-34, 0, 7, '#ffd43b', 5) + dot(34, 0, 7, '#ffd43b', 5);
+  function wire(d) { return line(d, INK, 9) + line(d, '#fff', 3.5); }
+
+  // The tiny bucket upside down, worn as a hat. The opening is at y=0.
   function hat() {
-    return fill('M-29 0L-22 -36Q0 -42 22 -36L29 0Z', '#ff4f64', 6) + fill('M12 -36L20 -35L26 -3H16Z', '#dc3350') +
-      line('M-17 -29L-20 -12', '#ffb3bd', 4.5) +
-      move('translate(3 -21) rotate(-20)', '<rect x="-12" y="-5.5" width="24" height="11" rx="5.5" fill="#ffe6d2" stroke="' + INK + '" stroke-width="3.5"/>') +
-      '<rect x="-36" y="-7" width="72" height="14" rx="7" fill="#fff" stroke="' + INK + '" stroke-width="6"/>' +
-      dot(-34, 0, 7, '#ffd43b', 5) + dot(34, 0, 7, '#ffd43b', 5);
+    return wire('M-34 -2C-50 -70 50 -70 34 -2') +
+      fill('M-28 0L-21 -34Q0 -40 21 -34L28 0Z', '#ff4f64', 6) + fill('M12 -34L19 -33L25 -3H16Z', '#dc3350') +
+      line('M-15 -27L-18 -12', '#ffb3bd', 5) +
+      '<rect x="-36" y="-7" width="72" height="14" rx="7" fill="#fff" stroke="' + INK + '" stroke-width="6"/>' + RIVETS;
+  }
+  // The same bucket the right way up, with something in it.
+  function smallBucket(inside) {
+    return oval(0, 0, 33, 10, '#8f1f38', 5) + inside +
+      fill('M-32 3L-25 46Q0 54 25 46L32 3Q0 16 -32 3Z', '#ff4f64', 5) + fill('M14 12L29 7L22 44L11 47Z', '#dc3350') +
+      fill('M-36 -2A36 11 0 0 0 36 -2L34 10A36 12 0 0 1 -34 10Z', '#fff', 5) +
+      wire('M-33 6C-24 35 24 35 33 6') + move('translate(0 4)', RIVETS);
   }
 
   var DUCKS = {
     // Floats with a cold drink and winks.
     fresh: function () {
-      return move('translate(112 138) scale(1.08)',
-        duckBody() + eye(-28, 9, -2.5, -3.5) + line('M19 -45q9 -11 18 0', INK, 5.5) + bill() +
+      return move('translate(122 138) scale(1.08)',
+        wing(-1, 47, -34, 42) + duckBody() + eye(-28, 9, -2.5, -3.5) + line('M19 -45q9 -11 18 0', INK, 5.5) + bill() +
         move('translate(-10 -84) rotate(-12) scale(.72)', hat()) +
         move('translate(68 -38) rotate(8) scale(.95)',
           line('M4 -20L-3 -40L-15 -44', INK, 9) + line('M4 -20L-3 -40L-15 -44', '#fff', 3.5) +
           fill('M-15 -22H17L12 20H-10Z', '#ff9f43', 5) + fill('M-12 -19H14L13 -11H-11Z', '#fff1c9') +
           line('M12 -22L20 -42', INK, 4) + fill('M0 -38Q18 -62 40 -38Q20 -44 0 -38Z', '#ff5d8f', 4.5)) +
-        wing('M38 -16C46 -32 64 -36 74 -28C80 -18 68 -8 56 -10C48 -4 36 -6 38 -16Z'));
+        wing(1, 45, -27, 14));
     },
     // The hat has slipped, the eyes are half shut. It watches the water go.
     middle: function () {
@@ -167,22 +180,23 @@ var Bucket = (function () {
         line('M-35 -63q7 -5 13 -4M35 -63q-7 -5 -13 -4', INK, 4) + bill() +
         move('translate(12 -78) rotate(13) scale(.72)', hat()));
     },
-    // The hat is off and has a real job: catching the leak.
+    // The hat is off and has a real job: it stands under the leak.
     low: function () {
-      return move('translate(309 392) scale(.84)',
+      return move('translate(321 392) scale(.77)',
         fill('M-22 4C-34 6 -34 14 -22 14H-8V2ZM22 4C34 6 34 14 22 14H8V2Z', '#ff8130', 4.5) +
         duckBody() + tuft() + eye(-27, 9.5, -2.5, -4) + eye(27, 9.5, -2.5, -4) +
-        line('M-37 -68L-23 -73M37 -68L23 -73', INK, 4.5) + bill() + drop(40, -31, 0.6) + drop(47, -78, 0.6, 26) +
-        move('translate(-54 -29) rotate(180) scale(.88)', hat()) + oval(-54, -30, 24, 3.5, '#5cc8ff') +
-        wing('M-22 -18C-36 -27 -50 -20 -50 -10C-48 0 -26 -2 -22 -18Z') + wing('M32 -20C18 -28 4 -22 4 -12C8 -2 30 -4 32 -20Z'));
+        line('M-37 -68L-23 -73M37 -68L23 -73', INK, 4.5) + bill() + drop(41, -31, 0.6) + drop(47, -78, 0.6, 26) +
+        wing(-1, 42, -10, 162) + wing(1, 42, -10, 162)) +
+        move('translate(256 355) scale(.84)', smallBucket(
+          oval(0, 2, 27, 7, '#5cc8ff') + fill('M-7 -19L-9 0Q0 7 9 0L11 -19Z', '#5cc8ff') +
+          line('M-10 -13L-11 0M13 -13L11 0', INK, 6) + line('M2 -18L1 -6', '#fff', 4.8)) +
+          drop(-25, -14, 0.55, -30) + drop(25, -15, 0.55, 30));
     },
     // The hat is full of money and the wings are up.
     payday: function () {
       return move('translate(116 124) scale(.94)',
-        wing('M-42 -30C-52 -36 -70 -52 -72 -66C-66 -76 -48 -66 -38 -50Z') + wing('M42 -30C52 -36 70 -52 72 -66C66 -76 48 -66 38 -50Z') +
-        duckBody() + line('M-38 -45q10 -13 20 0M18 -45q10 -13 20 0', INK, 5.5) + bill(true) +
-        coin(-11, -111, 11, -20) + coin(11, -111, 11, 16) + coin(0, -115, 11, 4) +
-        move('translate(0 -107) rotate(180) scale(.7 .62)', hat()));
+        wings(48, -36, 42) + duckBody() + line('M-38 -45q10 -13 20 0M18 -45q10 -13 20 0', INK, 5.5) + bill(true) +
+        move('translate(0 -114) scale(.62)', smallBucket(coin(-14, -4, 15, -20) + coin(14, -4, 15, 16) + coin(0, -9, 15, 4))));
     }
   };
 
@@ -261,9 +275,7 @@ var Bucket = (function () {
         line('M291 136q-2 8 0 14', '#fff', 4);
     }
     if (phase === 'middle') {
-      art += move('translate(-62 0)', fill('M106 128C104 112 116 106 124 113C130 104 141 107 143 116C152 113 158 122 153 132C148 146 110 146 106 128Z', '#ffdd3d', 5) +
-        fill('M208 132C206 116 217 109 225 115C231 106 243 108 245 117C254 115 259 124 254 134C248 147 211 148 208 132Z', '#ffdd3d', 5) +
-        line('M124 115l2 9M143 117l-2 9M225 117l1 9M244 119l-2 8', INK, 3.5));
+      art += move('translate(118 121) scale(1.16)', wings(40, 0, -78));
     }
     art += number(state.text, low);
     if (low) {
@@ -271,8 +283,8 @@ var Bucket = (function () {
         move('translate(293 180) rotate(-32)', '<rect x="-29" y="-11" width="58" height="22" rx="11" fill="#ffc9a0" stroke="' + INK + '" stroke-width="4.5"/>' +
           '<rect x="-10" y="-11" width="20" height="22" fill="#ffe6d2" stroke="' + INK + '" stroke-width="3.5"/>' +
           dot(-19, -3, 1.8, INK) + dot(-19, 4, 1.8, INK) + dot(19, -3, 1.8, INK) + dot(19, 4, 1.8, INK)) +
-        fill('M285 234C297 230 303 242 299 260C294 290 290 330 276 366C272 376 254 374 256 364C270 330 270 292 275 260C277 246 275 238 285 234Z', '#5cc8ff', 5) +
-        line('M287 252C284 284 282 310 273 336', '#fff', 4);
+        fill('M286 232C298 230 301 244 296 262C288 292 270 312 267 346H247C250 310 266 288 273 260C275 246 276 236 286 232Z', '#5cc8ff', 5) +
+        line('M287 250C283 284 262 306 258 338', '#fff', 4);
     }
     return art;
   }

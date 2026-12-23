@@ -29,6 +29,7 @@ A year with no list is checked for weekends only, and the app says so. The lists
 |---|---|
 | `index.html`, `style.css`, `app.js` | The screen |
 | `bucket.js` | Draws the bucket, the number and the duck |
+| `letters.js` | Draws headings and button labels in the same letters as the number |
 | `payday.js` | Date and money rules |
 | `holidays.js` | Bank holidays by year |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Install and offline mode |
@@ -49,4 +50,4 @@ The second one needs [Playwright](https://playwright.dev).
 
 ## Credits
 
-The big digits are outlines from Lilita One by Juan Montoreano, [SIL Open Font License 1.1](https://openfontlicense.org).
+The big digits and the lettering are outlines from Lilita One by Juan Montoreano, [SIL Open Font License 1.1](https://openfontlicense.org).

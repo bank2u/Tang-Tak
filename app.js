@@ -52,6 +52,7 @@
   var savedToDevice = true;
 
   function $(id) { return document.getElementById(id); }
+  function draw(el, text) { el.innerHTML = Letters.draw(text); }
   function show(el, on) { el.hidden = !on; }
 
   function today() {
@@ -148,11 +149,11 @@
     if (hasBalance) {
       var perDay = Payday.average(balance.satang, balance.day, state.payday.day);
       isTight = perDay < TIGHT_BAHT && !isOpen;
-      $('average').textContent = 'Average ' + Payday.formatBaht(perDay * 100) + ' THB/day';
+      draw($('average'), 'Average ' + Payday.formatBaht(perDay * 100) + ' THB/day');
       $('from').textContent = 'From ' + Payday.formatBaht(balance.satang) + ' THB on ' +
         Payday.shortDate(balance.day) + (savedToDevice ? '' : '. Not saved on this device.');
     }
-    $('money').className = 'money' + (isTight ? ' tight' : !hasBalance && !isOpen ? ' closed' : '');
+    $('money').className = 'money' + (isOpen ? ' open' : isTight ? ' tight' : hasBalance ? '' : ' closed');
     fitScene();
   }
 
@@ -211,7 +212,7 @@
     drawBucket();
 
     $('unit').textContent = isPayday ? date : unit;
-    $('date').textContent = isPayday ? 'It\u2019s payday!' : date;
+    draw($('date'), isPayday ? 'It\u2019s payday!' : date);
     show($('moved'), state.payday.moved);
     $('summary').textContent = (isPayday ? 'YAY! It\u2019s payday! ' : n + ' ' + unit + ', ') +
       date + (state.payday.moved ? '. Moved from the 25th.' : '');
@@ -260,6 +261,9 @@
   window.addEventListener('pageshow', wake);
   window.addEventListener('resize', fitScene);
 
+  Array.prototype.forEach.call(document.querySelectorAll('[data-letters]'), function (el) {
+    draw(el, el.textContent);
+  });
   loadBalance();
   wake();
 

@@ -38,7 +38,11 @@ const server = http.createServer((req, res) => {
     await page.goto(url);
     return page;
   };
-  const text = (page, id) => page.locator('#' + id).innerText();
+  // Drawn lettering keeps its words in .sr-only, which is what screen readers get.
+  const text = async (page, id) => {
+    const words = page.locator('#' + id + ' .sr-only');
+    return (await words.count()) ? words.textContent() : page.locator('#' + id).innerText();
+  };
   const save = async (page, value) => {
     for (const id of ['#add', '#update']) {
       if (await page.locator(id).isVisible()) { await page.click(id); }
@@ -182,6 +186,17 @@ const server = http.createServer((req, res) => {
     await page.setViewportSize({ width: 360, height: 780 });
     await page.setViewportSize({ width: 360, height: 600 });
     await page.waitForFunction(() => document.documentElement.scrollHeight <= innerHeight, null, { timeout: 2000 });
+  });
+
+  test('lettering stays readable as text, and Cancel closes the form', {}, async (context) => {
+    const page = await open(context, '2026-12-23T09:00:00');
+    assert.strictEqual(await page.locator('#date .sr-only').textContent(), 'Fri 25 Dec');
+    assert.strictEqual(await page.locator('#date svg').count(), 3);
+    await page.click('#add');
+    await page.getByRole('button', { name: 'Save' }).waitFor();
+    await page.getByLabel('Money left', { exact: true }).last().waitFor();
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    assert.ok(await page.locator('#add').isVisible());
   });
 
   test('no scrolling at 360x640, and targets are 44px or more', {}, async (context) => {

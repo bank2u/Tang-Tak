@@ -21,7 +21,7 @@
   <h1 id="summary" class="sr-only"></h1>
 
   <button id="bucket" class="bucket" type="button">
-    <span id="joke" class="joke" aria-live="polite"></span>
+    <span class="joke"><span id="joke" class="bubble" aria-live="polite"></span></span>
     <span id="art" class="art" aria-hidden="true">
       <span id="scene" class="scene">
         <svg id="back" viewBox="0 0 360 420" focusable="false"></svg>
@@ -47,19 +47,19 @@
           <p id="average" class="average"></p>
           <p id="from" class="from"></p>
         </div>
-        <button id="update" class="button quiet" type="button">Update</button>
+        <button id="update" class="button quiet" type="button" data-letters>Update</button>
       </div>
       <form id="form" novalidate hidden>
         <div class="form-top">
-          <label for="amount">Money left</label>
-          <button id="cancel" class="link" type="button">Cancel</button>
+          <label for="amount" data-letters>Money left</label>
+          <button id="cancel" class="close" type="button" aria-label="Cancel"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M5 5L19 19M19 5L5 19"/></svg></button>
         </div>
         <div class="row">
           <span class="field">
             <input id="amount" type="text" inputmode="decimal" autocomplete="off" maxlength="14" aria-describedby="error">
             <span class="thb" aria-hidden="true">THB</span>
           </span>
-          <button class="button" type="submit">Save</button>
+          <button class="button" type="submit" data-letters>Save</button>
         </div>
         <p id="error" class="error" role="alert"></p>
       </form>
@@ -69,6 +69,7 @@
 <noscript><p class="noscript">Turn on JavaScript to see how many days are left.</p></noscript>
 <script src="holidays.js"></script>
 <script src="payday.js"></script>
+<script src="letters.js"></script>
 <script src="bucket.js"></script>
 <script src="app.js"></script>
 </body>

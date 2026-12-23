@@ -85,6 +85,7 @@ The big digits and "YAY" are drawn shapes (outlines from Lilita One) in `bucket.
 ## Layout
 - Order: joke, bucket with number, "days until payday", date, money card.
 - The bucket takes the height the text does not need, up to full width. It must fit 360x640 with no scrolling in every state.
+- Everything keeps 20px free at the left and right edge (`--gutter` in `style.css`, 14px on screens under 360px wide). The bucket and the cards share this one value; the lip of the money form meets it too.
 - On tall phones, spare space goes above the joke and below the date. The number and date stay together.
 - On a phone held sideways, the bucket is on the left and the words are on the right.
 

@@ -24,7 +24,7 @@ const contrast = (a, b) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(lig
 const distance = (a, b) => Math.hypot(...[1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)));
 const draw = (theme, mood) => { // steady mode is drawn in the phases fresh and middle
   const steady = mood === 'steady';
-  const state = { theme, phase: steady ? 'middle' : mood, steady, left: 0.5, cycleLength: 30, text: '15' };
+  const state = { theme, phase: steady ? 'middle' : mood, steady, left: 0.5, text: '15' };
   return Bucket.back(state) + Bucket.duck(state);
 };
 
@@ -54,7 +54,7 @@ test('one cycle keeps one theme, and a month with several uses them all', () => 
 });
 
 test('a name that was removed falls back to the plain app', () => {
-  assert.deepStrictEqual(Themes.forCycle('2027-06', 'gone'), { name: 'plain', art: null, bonus: '', jokes: [] });
+  assert.deepStrictEqual(Themes.forCycle('2027-06', 'gone'), { name: 'plain', art: null, bonus: '', cheer: '', jokes: [] });
 });
 
 for (const name of names) {
@@ -83,6 +83,18 @@ for (const name of names) {
   });
 }
 
+test('themes keep the sky quiet: page tints only, no outlines', () => {
+  const pen = {};
+  const used = [];
+  const note = (color, width) => { used.push(color); assert.ok(!width, 'an outline in the sky'); return ''; };
+  Object.assign(pen, { fill: (d, c, w) => note(c, w), dot: (x, y, r, c, w) => note(c, w), oval: (x, y, a, b, c, w) => note(c, w), line: (d, c) => note(c), cloud: (x, y, s, c) => note(c), drop: () => note('drop'), move: (t, art) => art });
+  for (const name of names) {
+    used.length = 0;
+    if (Themes.LIST[name].sky) { Themes.LIST[name].sky(pen, ['light', 'dark']); }
+    assert.deepStrictEqual(used.filter((c) => c !== 'light' && c !== 'dark'), [], name);
+  }
+});
+
 test('jokes: 8 or more per theme, 34 characters or fewer, none told twice', () => {
   const all = Object.values(JOKES).flat().concat(Themes.BONUS.jokes);
   for (const name of names) {
@@ -98,6 +110,12 @@ test('every theme has a file, a Thai name and nothing extra in the folder', () =
   assert.deepStrictEqual(files, names.map((name) => name + '.js').sort());
   assert.deepStrictEqual(Object.keys(Themes.LIST).sort(), names.slice().sort());
   for (const name of names) { assert.match(Themes.NAMES[name], /[\u0e00-\u0e7f]/); }
+});
+
+test('the whole app stays under 200 KB, as PRODUCT.md promises', () => {
+  const files = ['index.html', 'style.css', 'sw.js', 'manifest.webmanifest', 'holidays.js', 'payday.js', 'jokes.js', 'themes.js', 'letters.js', 'bucket.js', 'app.js', 'icons/icon-192.png', ...names.map((name) => `themes/${name}.js`)];
+  const total = files.reduce((sum, file) => sum + fs.statSync(path.join(__dirname, '..', file)).size, 0);
+  assert.ok(total <= 200 * 1024, total + ' bytes');
 });
 
 test('small to load: themes.js and each theme stay under 3 KB compressed', () => {

@@ -81,7 +81,7 @@ const server = http.createServer(async (req, res) => {
     await page.close();
 
     page = await open(context, '2026-12-25T09:00:00');
-    assert.strictEqual(await text(page, 'date'), 'It\u2019s payday!');
+    assert.strictEqual(await text(page, 'date'), Themes.BONUS.cheer); // December is a bonus payday
     assert.ok(!(await page.locator('#money').isVisible()));
     await page.close();
 
@@ -326,13 +326,71 @@ const server = http.createServer(async (req, res) => {
     }
   });
 
-  test('the calendar picks the theme, and the bonus shows in December and January only', {}, async (context) => {
-    for (const [day, name, bonus] of [['2026-12-23', 'christmas', true], ['2026-12-26', 'newyear', true], ['2027-04-13', 'songkran', false], ['2027-06-10', null, false]]) {
+  test('the calendar picks the theme, and the bonus shows on payday in December and January only', {}, async (context) => {
+    for (const [day, name, bonus] of [['2026-12-23', 'christmas', false], ['2026-12-25', 'christmas', true], ['2026-12-26', 'newyear', false], ['2027-01-25', 'newyear', true], ['2027-02-25', 'lunar', false], ['2027-04-13', 'songkran', false], ['2027-06-10', null, false]]) {
       const page = await open(context, day + 'T09:00:00');
       const lip = await page.evaluate(() => document.documentElement.style.getPropertyValue('--lip'));
       assert.strictEqual(lip, name ? Themes.LIST[name].colors.lip : '', day);
-      const drawn = await page.evaluate(() => document.getElementById('back').innerHTML.includes(Letters.outline('BONUS').path));
+      const drawn = await page.evaluate(() => document.getElementById('scene').innerHTML.includes(Letters.outline('BONUS').path));
       assert.strictEqual(drawn, bonus, day);
+      await page.close();
+    }
+  });
+
+  test('payday: coins fall once into the bucket, and a bonus payday has its own words', {}, async (context) => {
+    for (const [day, words] of [['2027-05-25', 'It\u2019s payday!'], ['2026-12-25', Themes.BONUS.cheer], ['2027-01-25', Themes.BONUS.cheer]]) {
+      const page = await context.newPage();
+      await page.goto(`${url}?today=${day}`);
+      await page.waitForSelector('#app:not([hidden])');
+      assert.strictEqual(await text(page, 'date'), words, day);
+      assert.ok(await page.locator('#date svg').count(), day + ' is drawn');
+      const end = await page.evaluate(() => {
+        const coins = document.getAnimations().filter((a) => a.animationName === 'drop');
+        const lip = document.getElementById('scene').getBoundingClientRect();
+        coins.forEach((a) => { a.pause(); a.currentTime = a.effect.getComputedTiming().endTime * 0.9999; });
+        return { count: coins.length, loops: coins.some((a) => a.effect.getTiming().iterations !== 1),
+          top: Math.min(...[...document.querySelectorAll('.coin')].map((e) => (e.getBoundingClientRect().top - lip.top) / lip.height * 420)) };
+      });
+      assert.ok(end.count === 5 && !end.loops && end.top > 141, day + JSON.stringify(end)); // 141: the lowest point of the opening
+      await page.close();
+    }
+    const page = await context.newPage();
+    await page.goto(`${url}?today=2026-12-24`);
+    await page.waitForSelector('#app:not([hidden])');
+    assert.strictEqual(await page.locator('.coin').count(), 0);
+  });
+
+  test('with reduced motion nothing falls, and the bonus words are there at once', { reducedMotion: 'reduce' }, async (context) => {
+    const page = await context.newPage();
+    await page.goto(`${url}?today=2026-12-25`);
+    await page.waitForSelector('#app:not([hidden])');
+    assert.deepStrictEqual(await page.evaluate(() => [document.getAnimations().length, getComputedStyle(document.querySelector('.coin')).opacity,
+      getComputedStyle(document.querySelector('.cheer .date .word')).opacity]), [0, '0', '1']);
+  });
+
+  test('the bonus words fit the screen, also sideways', { reducedMotion: 'reduce' }, async (context) => {
+    for (const [width, height] of [[320, 568], [360, 640], [412, 915], [667, 375], [740, 360]]) {
+      const page = await context.newPage();
+      await page.setViewportSize({ width, height });
+      await page.goto(`${url}?today=2027-12-24`); // with "Moved from the 25th"
+      await page.waitForSelector('#app:not([hidden])');
+      const seen = await page.evaluate(() => { const r = document.querySelector('.date .word').getBoundingClientRect(); const d = document.documentElement;
+        return [r.left, innerWidth - r.right, innerWidth - d.scrollWidth, innerHeight - d.scrollHeight]; });
+      assert.ok(seen[0] >= 10 && seen[1] >= 10 && seen[2] >= 0 && seen[3] >= 0, `${width}x${height} ${seen}`);
+      await page.close();
+    }
+  });
+
+  test('the number leaves some bucket free at both sides', {}, async (context) => {
+    for (const day of ['2027-05-27', '2027-06-05', '2027-06-20', '2027-06-25']) { // 29, 20, 5, YAY
+      const page = await context.newPage();
+      await page.goto(`${url}?today=${day}`);
+      const [left, right] = await page.evaluate(() => {
+        const scene = document.getElementById('scene').getBoundingClientRect();
+        const digits = [...document.querySelectorAll('#front g[clip-path^="url(#n"]')].map((e) => e.getBoundingClientRect());
+        return [Math.min(...digits.map((r) => r.left)), Math.max(...digits.map((r) => r.right))].map((x) => (x - scene.left) / scene.width * 360);
+      });
+      assert.ok(left >= 55 && right <= 305 && right - left > 40, day + ' ' + left + ' ' + right); // the wall is about 45 to 315 here
       await page.close();
     }
   });

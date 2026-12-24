@@ -4,6 +4,7 @@
  * The scene is 360x420 and has three layers, so the duck can sit between the
  * back and the front of the bucket and move without anything being redrawn:
  *   back(state)   clouds, shadow, handle, the opening
+ *   rain(state)   on payday, coins that fall into the bucket behind the duck
  *   duck(state)   the duck, which carries the mood
  *   front(state)  the wall with the water line, the number, the lip, the leak
  * state.steady, in the phases fresh and middle, swaps the duck for the calm one.
@@ -86,7 +87,7 @@ var Bucket = (function () {
   var BLUE = { wall: '#5f97ff', inside: '#1b3585', insideShine: '#3352ad', lip: '#ff4f64', lipShine: '#ffb3bd', grip: '#ffd43b' };
   function paint(state) { return state.theme ? state.theme.colors : BLUE; }
 
-  // A folded ribbon with a word from Letters.outline: small on the handle, big on payday.
+  // A folded ribbon with a word from Letters.outline, for payday.
   function ribbon(word, x, y, turn, size) {
     var scale = 72 / word.width;
     return move('translate(' + x + ' ' + y + ') rotate(' + turn + ') scale(' + size + ')',
@@ -131,10 +132,22 @@ var Bucket = (function () {
         fill('M30 112C46 90 74 104 96 96C120 86 140 102 166 94C192 86 210 102 236 94C262 86 296 92 330 112V150H30Z', '#5cc8ff', 5) +
         line('M250 106q16 -7 30 0M66 110q12 -6 22 -1', '#fff', 4));
     }
-    if (state.bonus && phase !== 'payday') { // the broken end of the handle must stay in sight
-      art += low ? ribbon(state.bonus, 184, 56, 5, 0.9) : ribbon(state.bonus, 314, 42, 9, 0.92);
-    }
     return art;
+  }
+
+  /* ---- Falling coins ----
+   * Each one is a small picture of its own, so a phone only has to move it.
+   * They are out of sight until style.css drops them, and end behind the wall.
+   */
+
+  // [x in the scene, seconds to wait]. Few and big: each one is seen.
+  var RAIN = [[212, 0], [274, 0.16], [134, 0.32], [240, 0.5], [184, 0.7]];
+
+  function rain(state) {
+    if (state.phase !== 'payday') { return ''; }
+    return RAIN.map(function (c) {
+      return '<svg class="coin" viewBox="-33 -29 66 58" style="left:' + (c[0] - 33) / 3.6 + '%;animation-delay:' + c[1] + 's" focusable="false">' + coin(0, 0, 29, -14) + '</svg>';
+    }).join('');
   }
 
   /* ---- Duck ----
@@ -245,29 +258,17 @@ var Bucket = (function () {
     var y = waterY(state.left);
     var top = 'M20 ' + y + 'q20 -11 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0';
     var art = fill(top + 'V410H20Z', '#2f63ee') + move('translate(-14 15)', fill(top + 'V410H20Z', '#2553d9')) + line(top, '#a9d8ff', 5);
-    var day, tick;
-    // One mark for every five days left, like the marks on a measuring jug.
-    for (day = 5; day < state.cycleLength; day += 5) {
-      tick = waterY(day / state.cycleLength);
-      art += line('M' + (36 + (tick - 112) * 0.1) + ' ' + tick + 'h' + (day % 10 ? 13 : 21), '#14264a', 3.5);
-    }
-    return art + dot(276, y + 40, 6, '#7fb4ff') + dot(288, y + 22, 3.5, '#7fb4ff') + dot(70, y + 58, 5, '#7fb4ff');
+    return art;
   }
 
+  // Gold on gold: it reads as coins, and stays quiet behind YAY.
   function money() {
-    var art = fill('M20 100H340V410H20Z', '#ffc52e');
-    var row, col, x, y, isOutside, isBehindLip;
+    var rims = '';
+    var row, x;
     for (row = 0; row < 9; row += 1) {
-      for (col = 0; col < 9; col += 1) {
-        x = 30 + col * 40 + (row % 2) * 20;
-        y = 128 + row * 34;
-        // Skip coins nobody can see: past the slanted wall, or behind the lip.
-        isOutside = Math.abs(x - 180) - 23 > 146 - (y - 112) * 0.1;
-        isBehindLip = row === 0 && col > 0 && col < 7;
-        if (!isOutside && !isBehindLip) { art += coin(x, y, 23, (row * 37 + col * 53) % 60 - 30); }
-      }
+      for (x = 10 + (row % 2) * 24; x < 350; x += 48) { rims += 'M' + x + ' ' + (134 + row * 34) + 'a21 18 0 1 0 42 0a21 18 0 1 0 -42 0Z'; }
     }
-    return art;
+    return fill('M20 100H340V410H20Z', '#ffc52e') + fill(rims, '#ffd257');
   }
 
   function number(text, low, middle) {
@@ -275,7 +276,7 @@ var Bucket = (function () {
     var width = -gap;
     var i, g, scale, height, x;
     for (i = 0; i < text.length; i += 1) { width += GLYPHS[text.charAt(i)][0] + gap; }
-    scale = Math.min(0.94, (low ? 206 : 250) / width);
+    scale = Math.min(0.8, (text === 'YAY' ? 226 : 204) / width); // leaves a clear strip of bucket at each side
     height = 200 * scale;
     x = (low ? 166 : 180) - width * scale / 2;
     var y = middle - height / 2;
@@ -322,7 +323,7 @@ var Bucket = (function () {
     if (phase === 'middle' || state.steady) {
       art += move('translate(118 121) scale(1.16)', wings(40, 0, -78));
     }
-    art += party && state.bonus ? number(state.text, low, 234) + ribbon(state.bonus, 180, 340, -3, 1.72) : number(state.text, low, 262);
+    art += party && state.bonus ? number(state.text, low, 238) + ribbon(state.bonus, 180, 336, -3, 1.5) : number(state.text, low, 266);
     if (low) {
       art += line('M304 140L286 166L302 188L282 212L291 236', INK, 5.5) + line('M302 188L313 193M286 166L277 163', INK, 4.5) +
         move('translate(293 180) rotate(-32)', '<rect x="-29" y="-11" width="58" height="22" rx="11" fill="#ffc9a0" stroke="' + INK + '" stroke-width="4.5"/>' +
@@ -343,6 +344,7 @@ var Bucket = (function () {
   return {
     face: face,
     back: back,
+    rain: rain,
     duck: function (state) { return DUCKS[state.steady ? 'steady' : state.phase](state.theme); },
     front: front
   };

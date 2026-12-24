@@ -8,10 +8,10 @@
  * touches them. The parts of a theme:
  *   colors       the bucket and the money form, see BLUE in bucket.js for the default
  *   jokes        lines for the speech bubble, told together with the usual ones
- *   sky(pen, tint)     replaces the two clouds. Big shapes in tint[0] sit behind everything,
- *                      then the main pieces beside the bucket (the scene is 360x420)
+ *   sky(pen, tint)     replaces the two clouds with one big quiet shape behind everything,
+ *                      in tint colours only and the same on both sides (the scene is 360x420)
  *   left(pen, tint)    stands on the ground at the left
- *   right(pen, tint)   the same at the right; hidden when almost broke, the sad duck is there
+ *   right(pen, tint)   the same at the right, about as big; hidden when almost broke, the sad duck is there
  *   trim(pen)          decorates the bucket's lip; the number is drawn on top of it
  *   behind(pen)  behind the duck's body (its feet are at 0,0, the top of its head at 0,-90)
  *   face(pen)    on the duck's body, under the eyes and bill
@@ -44,11 +44,12 @@ var Themes = (function () {
     '12': ['christmas']
   };
 
-  // A small ribbon on the handle during the cycle and a big one on payday.
+  // A ribbon under YAY and a big cheer on payday, and some jokes during the cycle.
   // Works on top of any theme. Not everybody gets a bonus, so the jokes promise nothing.
   var BONUS = {
     months: ['12', '01'],
     word: 'BONUS',
+    cheer: 'รวยไม่ไหวแล้ว', // 'too rich to handle', in place of 'It's payday!'
     jokes: [
       'Bonus? I heard bonus.',
       'Can ducks get a bonus?',
@@ -129,6 +130,7 @@ var Themes = (function () {
       name: art ? name : 'plain',
       art: art,
       bonus: hasBonus ? BONUS.word : '',
+      cheer: hasBonus ? BONUS.cheer : '',
       jokes: (art ? art.jokes : []).concat(hasBonus ? BONUS.jokes : [])
     };
   }

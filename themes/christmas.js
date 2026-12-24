@@ -4,8 +4,6 @@
 
   var INK = Themes.INK;
   var scatter = Themes.scatter;
-  var around = Themes.around;
-  var point = Themes.point;
   var onLip = Themes.onLip;
   var patch = Themes.patch;
 
@@ -24,14 +22,8 @@
       'The hat stays on. Antlers too.'
     ],
     sky: function (pen, tint) { // pine trees and snow; the top right corner is for the bonus ribbon
-      var tree = pen.fill('M0 -212L19 -164H10L27 -112H15L36 -52H6V0H-6V-52H-36L-15 -112H-27L-10 -164H-19Z', tint[1]) +
-        pen.fill('M0 -212L10 -186L4 -190L0 -183L-5 -190L-10 -186Z', '#fff') + pen.line('M-24 -114L-14 -109L-5 -113L5 -109L14 -113L24 -114M-32 -54L-20 -49L-10 -53L0 -49L10 -53L20 -49L32 -54M-16 -165L-7 -161L0 -164L7 -161L16 -165', '#fff', 5);
-      var arms = pen.line(around(6, function (t) {
-        return 'M0 0L' + point(0, 0, 14, t) + 'M' + point(0, 0, 13, t - 0.05) + 'L' + point(0, 0, 8, t) + 'L' + point(0, 0, 13, t + 0.05);
-      }), '#fff', 3.2);
-      return pen.dot(180, 200, 164, tint[0]) + scatter(pen, [[42, 390, 1.12], [322, 390, 1.12], [10, 390, 0.82], [352, 390, 0.88]], tree) +
-        scatter(pen, [[10, 60, 1.25, 10], [350, 124, 1.1, -8], [2, 172, 0.8], [362, 176, 0.7, 14]], arms) +
-        pen.line('M44 26V26.1M-6 112V112.1M26 138V138.1M334 84V84.1M340 158V158.1', '#fff', 8);
+      var tree = pen.fill('M0 -212L19 -164H10L27 -112H15L36 -52H6V0H-6V-52H-36L-15 -112H-27L-10 -164H-19Z', tint[1]);
+      return pen.dot(180, 200, 164, tint[0]) + scatter(pen, [[42, 390, 1.12], [318, 390, 1.12]], tree);
     },
     left: function (pen) { // snow and presents
       function gift(x, y, wide, high, color, shade, bow) {
@@ -44,10 +36,10 @@
       return patch(pen, '#fff', '#c9def5') + gift(-10, 348, 48, 48, '#ff4f64', '#d42f4b', '#ffd43b') + gift(28, 376, 34, 28, '#7fd0ff', '#4aa6e0', '#fff');
     },
     right: function (pen) { // a snowman with a bucket hat
-      return pen.line('M322 352L306 338M308 346L300 345', INK, 5) + pen.dot(344, 376, 26, '#fff', 5) + pen.fill('M354 354Q368 362 367.5 377Q366 396 348 399.5Q366 382 354 354Z', '#c9def5') +
+      return pen.move('translate(27.5 32.2) scale(0.92)', pen.line('M322 352L306 338M308 346L300 345', INK, 5) + pen.dot(344, 376, 26, '#fff', 5) + pen.fill('M354 354Q368 362 367.5 377Q366 396 348 399.5Q366 382 354 354Z', '#c9def5') +
         pen.dot(344, 336, 19, '#fff', 5) + pen.fill('M327 347Q344 358 361 347L363 355Q344 367 325 355ZM352 355H363L366 374L355 375Z', '#ff4f64', 4.5) +
         pen.line('M338 332V333M351 332V333M344 374V375M344 385V386', INK, 5.5) + pen.fill('M344 337L361 342L344 344Z', '#ff8130', 3.5) +
-        pen.move('translate(342 320) rotate(6)', pen.fill('M-13 0L-10 -20H10L13 0Z', '#3fb56f', 4.5) + pen.fill('M-19 -4H19V3H-19Z', '#ffd43b', 4.5));
+        pen.move('translate(342 320) rotate(6)', pen.fill('M-13 0L-10 -20H10L13 0Z', '#3fb56f', 4.5) + pen.fill('M-19 -4H19V3H-19Z', '#ffd43b', 4.5)));
     },
     trim: function (pen) { // snow on the lip, and holly
       var drips = [11, 17, 10, 20, 12, 18, 11, 19, 12, 16];

@@ -4,7 +4,6 @@
 
   var INK = Themes.INK;
   var scatter = Themes.scatter;
-  var around = Themes.around;
   var beams = Themes.beams;
   var onLip = Themes.onLip;
 
@@ -22,7 +21,7 @@
       'A fresh bucket every year.',
       'Best wishes and full buckets.'
     ],
-    sky: function (pen, tint) { // fireworks; the top right corner is for the bonus ribbon
+    sky: function (pen, tint) { // beams of light
       return beams(pen, tint[0], 20);
     },
     left: function (pen) { // a party popper

@@ -107,7 +107,7 @@ Cartoon depth, no blur: each shape has a dark outline, one flat shade on the low
 Soft and thick, like a sticker. Outlines are 4 to 6 units wide in the 360x420 scene, with round ends. The number has the thickest outline.
 
 ## Components
-- **Scene:** `bucket.js` draws three stacked SVG layers: back, duck, front. One large button, with no icon or hint next to the joke. A tap changes the joke and plays the duck again.
+- **Scene:** `bucket.js` draws the stacked layers: back, falling coins on payday, duck, front. One large button, with no icon or hint next to the joke. A tap changes the joke and plays the duck again.
 - **Duck:** a round rubber duck seen from the front, with wide-set eyes, a small soft bill and pink cheeks. Its own mark is the hat: a tiny red bucket with a wire handle. The hat does a job in each phase (worn, slipping, standing under the leak, holding coins), so keep it in every new pose. Both wings are one shape, `wing()`: turn it, never redraw or resize it. Only the face changes the mood.
 - **Money:** one small text link, "Add money left", until the user taps it. Then the form pops up as a small bucket: a red lip with a yellow pin on the left and a yellow close button on the right, and the field inside. A saved average shows on a plain card with an Update button. Update opens the same form with a small "Remove" link under Save, which clears the amount at once and brings back "Add money left". It is hidden on payday.
 - **Payday coins:** five coins, bigger than those in the pile, fall behind the duck into the bucket. Few and big, so each one is seen.

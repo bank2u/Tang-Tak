@@ -1,22 +1,20 @@
 /*
  * Seasonal themes: a costume for the duck, the bucket and the sky. ES5, no DOM.
- * How to add, remove or schedule one: .claude/skills/theme/SKILL.md
+ * How to add, remove or schedule one, and the rules: .claude/skills/theme/SKILL.md
  *
  * This file has the calendar and the shapes that themes share. Each theme is a file of
  * its own, themes/<name>.js, and the app loads only the one for the running pay cycle.
- * The page colour, the water and the number carry the countdown, so a theme never
- * touches them. The parts of a theme:
- *   colors       the bucket and the money form, see BLUE in bucket.js for the default
- *   jokes        lines for the speech bubble, told together with the usual ones
- *   sky(pen, tint)     replaces the two clouds with one big quiet shape behind everything,
- *                      in tint colours only and the same on both sides (the scene is 360x420)
+ * The parts of a theme:
+ *   colors             the bucket and the money form, see BLUE in bucket.js
+ *   jokes              told together with the usual ones
+ *   sky(pen, tint)     one big quiet shape behind everything, in place of the clouds
  *   left(pen, tint)    stands on the ground at the left
- *   right(pen, tint)   the same at the right, about as big; hidden when almost broke, the sad duck is there
- *   trim(pen)          decorates the bucket's lip; the number is drawn on top of it
- *   behind(pen)  behind the duck's body (its feet are at 0,0, the top of its head at 0,-90)
- *   face(pen)    on the duck's body, under the eyes and bill
+ *   right(pen, tint)   the same at the right; hidden when almost broke, the sad duck is there
+ *   trim(pen)          on the bucket's lip, under the number
+ *   behind(pen)        behind the duck's body (feet at 0,0, top of the head at 0,-90)
+ *   face(pen)          on the body, under the eyes and bill
  * pen has the helpers from bucket.js: fill, line, dot, oval, move, drop, cloud.
- * tint is the page colour one step lighter [0] and one step darker [1], for each phase.
+ * tint is the page colour one step lighter [0] and one step darker [1]. The scene is 360x420.
  */
 var Themes = (function () {
   'use strict';
@@ -29,7 +27,11 @@ var Themes = (function () {
     lunar: 'ตรุษจีน',
     summer: 'หน้าร้อน',
     songkran: 'สงกรานต์',
-    christmas: 'คริสต์มาส'
+    rain: 'หน้าฝน',
+    krathong: 'ลอยกระทง',
+    christmas: 'คริสต์มาส',
+    space: 'อวกาศ',
+    pirate: 'โจรสลัด'
   };
 
   // What each pay cycle wears, by the month of its payday: '04' is 26 Mar to 25 Apr.
@@ -41,6 +43,12 @@ var Themes = (function () {
     '03': ['summer'],
     '04': ['songkran'],
     '05': ['summer'],
+    '06': ['rain'],
+    '07': ['rain', 'space', 'pirate'],
+    '08': ['rain', 'space', 'pirate'],
+    '09': ['rain', 'space', 'pirate'],
+    '10': ['rain'],
+    '11': ['krathong'],
     '12': ['christmas']
   };
 

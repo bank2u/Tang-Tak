@@ -115,6 +115,9 @@ button { cursor: pointer; touch-action: manipulation; }
 
 /* Date */
 .when { padding: 4px var(--gutter) 14px; text-align: center; }
+/* Screen readers skip .when and get #summary, so its hidden words need no layout.
+   Finding a Thai font for the bonus phrase held up the first picture. */
+.when .sr-only { display: none; }
 .unit { font-size: 18px; font-weight: 700; line-height: 1.25; }
 .date { font-size: 50px; line-height: 1.06; }
 .date .word {

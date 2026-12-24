@@ -1,13 +1,14 @@
 /*
  * Draws the bucket and the duck as SVG text. ES5, no DOM.
  *
- * The scene is 360x420 and has three layers, so the duck can sit between the
+ * The scene is 360x420 and has four layers, so the duck can sit between the
  * back and the front of the bucket and move without anything being redrawn:
  *   back(state)   clouds, shadow, handle, the opening
  *   rain(state)   on payday, coins that fall into the bucket behind the duck
  *   duck(state)   the duck, which carries the mood
  *   front(state)  the wall with the water line, the number, the lip, the leak
  * state.steady, in the phases fresh and middle, swaps the duck for the calm one.
+ * state.bonus, on payday, is the word on the ribbon under YAY.
  * state.theme (see themes.js) may add to the sky and the duck and repaint the bucket.
  */
 var Bucket = (function () {

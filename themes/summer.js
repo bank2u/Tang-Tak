@@ -21,7 +21,7 @@
       'Hot day. Cool duck.',
       'Snorkel ready. Bucket ready.'
     ],
-    sky: function (pen, tint) { // a hot sky, the sun, and a small palm tree
+    sky: function (pen, tint) { // beams of a hot sun
       return beams(pen, tint[0], 16);
     },
     left: function (pen) { // sand and a beach ball

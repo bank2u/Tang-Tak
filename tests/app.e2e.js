@@ -47,6 +47,13 @@ const server = http.createServer(async (req, res) => {
     await page.goto(url);
     return page;
   };
+  // Waits for an async check in the page. page.waitForFunction does not wait for a promise: it passes at once.
+  const until = async (page, check, arg) => {
+    for (const end = Date.now() + 5000; !(await page.evaluate(check, arg));) {
+      assert.ok(Date.now() < end, 'waited 5 seconds for ' + (arg || check));
+      await new Promise((done) => setTimeout(done, 50));
+    }
+  };
   // Drawn lettering keeps its words in .sr-only, which is what screen readers get.
   const text = async (page, id) => {
     const words = page.locator('#' + id + ' .sr-only');
@@ -310,7 +317,7 @@ const server = http.createServer(async (req, res) => {
       await page.close();
       return seen;
     };
-    // The bucket may be repainted, so compare its front without the six paint colours.
+    // The bucket may be repainted, so compare its front without its paint colours.
     const shape = (front, theme) => Object.entries(theme.colors).reduce((art, [, color]) => art.split(color).join('*'), front);
     const blue = { colors: { a: '#5f97ff', b: '#ff4f64', c: '#ffb3bd', d: '#ffd43b' } };
     for (const day of ['2027-05-27', '2027-06-10', '2027-06-20', '2027-06-25']) { // no bonus in this cycle
@@ -327,10 +334,10 @@ const server = http.createServer(async (req, res) => {
   });
 
   test('the calendar picks the theme, and the bonus shows on payday in December and January only', {}, async (context) => {
-    for (const [day, name, bonus] of [['2026-12-23', 'christmas', false], ['2026-12-25', 'christmas', true], ['2026-12-26', 'newyear', false], ['2027-01-25', 'newyear', true], ['2027-02-25', 'lunar', false], ['2027-04-13', 'songkran', false], ['2027-06-10', null, false]]) {
+    for (const [day, name, bonus] of [['2026-12-23', 'christmas', false], ['2026-12-25', 'christmas', true], ['2026-12-26', 'newyear', false], ['2027-01-25', 'newyear', true], ['2027-02-25', 'lunar', false], ['2027-04-13', 'songkran', false], ['2027-06-10', 'rain', false], ['2027-08-10', Themes.pickName('2027-08'), false], ['2027-11-13', 'krathong', false]]) {
       const page = await open(context, day + 'T09:00:00');
       const lip = await page.evaluate(() => document.documentElement.style.getPropertyValue('--lip'));
-      assert.strictEqual(lip, name ? Themes.LIST[name].colors.lip : '', day);
+      assert.strictEqual(lip, Themes.LIST[name].colors.lip, day);
       const drawn = await page.evaluate(() => document.getElementById('scene').innerHTML.includes(Letters.outline('BONUS').path));
       assert.strictEqual(drawn, bonus, day);
       await page.close();
@@ -396,7 +403,7 @@ const server = http.createServer(async (req, res) => {
   });
 
   test('only the theme of the running cycle is loaded', {}, async (context) => {
-    for (const [day, files] of [['2026-12-23', ['christmas.js']], ['2027-04-13', ['songkran.js']], ['2027-06-10', []]]) {
+    for (const [day, files] of [['2026-12-23', ['christmas.js']], ['2027-04-13', ['songkran.js']], ['2027-11-13', ['krathong.js']]]) {
       const asked = [];
       const note = (request) => { if (request.url().includes('/themes/')) { asked.push(request.url().split('/').pop()); } };
       context.on('request', note);
@@ -492,12 +499,13 @@ const server = http.createServer(async (req, res) => {
 
   test('every joke fits on one line at 320px wide', { viewport: { width: 320, height: 568 } }, async (context) => {
     const page = await open(context);
-    const long = await page.evaluate(() => {
+    const themed = Object.values(Themes.LIST).flatMap((t) => t.jokes);
+    const long = await page.evaluate((themed) => {
       const el = document.getElementById('joke');
       const height = el.offsetHeight;
-      return [].concat(JOKES.fresh, JOKES.middle, JOKES.low, JOKES.steady, JOKES.payday, Themes.BONUS.jokes, ...Object.values(Themes.LIST).map((t) => t.jokes))
+      return [].concat(JOKES.fresh, JOKES.middle, JOKES.low, JOKES.steady, JOKES.payday, Themes.BONUS.jokes, themed)
         .filter((joke) => { el.textContent = joke; return el.offsetHeight > height; });
-    });
+    }, themed);
     assert.deepStrictEqual(long, []);
   });
 
@@ -572,11 +580,13 @@ const server = http.createServer(async (req, res) => {
     }
   });
 
+  const savedThemes = (page, list) => until(page, async (want) => {
+    const all = await Promise.all((await caches.keys()).map(async (key) => (await (await caches.open(key)).keys()).map((r) => r.url)));
+    return all.flat().filter((u) => u.includes('/themes/')).map((u) => u.split('/').pop()).sort().join() === want;
+  }, list);
+
   test('offline keeps this theme and the next one, and a removed theme does not block updates', { serviceWorkers: 'allow' }, async (context) => {
-    const saved = (page, list) => page.waitForFunction(async (want) => {
-      const all = await Promise.all((await caches.keys()).map(async (key) => (await (await caches.open(key)).keys()).map((r) => r.url)));
-      return all.flat().filter((u) => u.includes('/themes/')).map((u) => u.split('/').pop()).sort().join() === want;
-    }, list.join(), { timeout: 5000 });
+    const saved = (page, list) => savedThemes(page, list.join());
     let page = await open(context, '2026-12-23T09:00:00'); // near the end: December and January
     await saved(page, ['christmas.js', 'newyear.js']);
     await page.close();
@@ -593,12 +603,36 @@ const server = http.createServer(async (req, res) => {
       deployed['/themes/newyear.js'] = 404;
       deployed['/jokes.js'] = fs.readFileSync(path.join(ROOT, 'jokes.js'), 'utf8') + '// newer';
       page = await open(context, '2026-12-27T10:00:00');
-      await page.waitForFunction(async () => /newer/.test(await (await caches.match('jokes.js')).text()), null, { timeout: 5000 });
+      await until(page, async () => /newer/.test(await (await caches.match('jokes.js')).text()));
       await page.close();
     } finally {
       delete deployed['/themes/newyear.js'];
       delete deployed['/jokes.js'];
     }
+  });
+
+  test('an app that stays open saves the next theme near the end of the cycle', { serviceWorkers: 'allow' }, async (context) => {
+    const first = await open(context, '2026-12-01T09:00:00');
+    await first.evaluate(() => navigator.serviceWorker.ready);
+    await first.close();
+    const page = await open(context, '2026-12-01T10:00:00'); // sw.js runs from the start, so nothing but the day changes
+    await savedThemes(page, 'christmas.js');
+    await page.waitForTimeout(300); // what opening the app sends is done
+    await page.clock.fastForward(19 * 86400000);
+    await savedThemes(page, 'christmas.js,newyear.js');
+  });
+
+  test('a theme that could not load is tried again on the same day', {}, async (context) => {
+    try {
+      deployed['/themes/christmas.js'] = 404;
+      const page = await open(context, '2026-12-23T09:00:00');
+      const lip = () => page.evaluate(() => document.documentElement.style.getPropertyValue('--lip'));
+      await page.waitForSelector('#app:not([hidden])');
+      assert.strictEqual(await lip(), '');
+      delete deployed['/themes/christmas.js'];
+      await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+      await page.waitForFunction((want) => document.documentElement.style.getPropertyValue('--lip') === want, Themes.LIST.christmas.colors.lip, { timeout: 5000 });
+    } finally { delete deployed['/themes/christmas.js']; }
   });
 
   test('opening preview.html does not replace the saved app', { serviceWorkers: 'allow' }, async (context) => {
@@ -636,7 +670,7 @@ const server = http.createServer(async (req, res) => {
 
       deployed['/bucket.js'] = read('bucket.js').replace('back: back', 'newBack: back');
       page = await open();
-      await page.waitForFunction(async () => /newBack/.test(await (await caches.match('bucket.js')).text()));
+      await until(page, async () => /newBack/.test(await (await caches.match('bucket.js')).text()));
       await page.close();
       page = await open();
       assert.ok(await page.evaluate(() => !!Bucket.newBack));
@@ -675,7 +709,7 @@ const server = http.createServer(async (req, res) => {
       deployed['/jokes.js'] = fs.readFileSync(path.join(ROOT, 'jokes.js'), 'utf8') + ';window.newer = true;';
       await page.clock.fastForward(3700000);
       await hide(false);
-      await page.waitForFunction(async () => /newer/.test(await (await caches.match('jokes.js')).text()), null, { timeout: 5000 });
+      await until(page, async () => /newer/.test(await (await caches.match('jokes.js')).text()));
       await page.waitForTimeout(300);
       assert.ok(await marked(), 'no reload in view');
       await page.click('#add');

@@ -23,7 +23,7 @@
       'Please refill the duck.',
       'Pour gently for grandma.'
     ],
-    sky: function (pen, tint) { // a splash behind the bucket, flags and water drops
+    sky: function (pen, tint) { // a splash behind the bucket
       var arms = [[-0.27, 205], [-0.2, 236], [-0.13, 190], [-0.07, 200], [0, 186], [0.07, 202], [0.13, 192], [0.2, 236], [0.27, 205], [0.34, 226], [-0.34, 226]];
       return pen.dot(180, 200, 158, tint[0]) + pen.fill(arms.map(function (a, i) {
         var wide = i % 2 ? 0.034 : 0.024;
@@ -46,7 +46,7 @@
         pen.fill('M-26 -12H30Q38 -12 38 -4V2Q38 9 30 9H-12L-18 4H-26Z', '#2ec4b6', 5) + pen.fill('M-37 -9H-26V2H-37Z', '#ff9a2e', 4.5) +
         pen.line('M-14 -4H8', '#fff', 4) + pen.dot(24, -2, 4, '#ffd43b', 3)) + pen.drop(301, 376, 0.6, 60));
     },
-    trim: function (pen) { // a flower garland on the lip, with a tassel at the left pin
+    trim: function (pen) { // a flower garland on the lip
       var rose = pen.fill(around(8, function (t) { return (t ? 'Q' + point(0, 0, 17, t - 0.0625) + ' ' : 'M') + point(0, 0, 11, t); }) + 'Q' + point(0, 0, 17, 0.9375) + ' ' + point(0, 0, 11, 0) + 'Z', '#ff9a2e', 4) +
         pen.dot(0, 0, 6, '#ffd43b') + pen.line('M-3 0Q0 -4 3 0', '#e07512', 2.5);
       return pen.line(LIP, INK, 20, '0 13') + pen.line(LIP, '#fff', 13, '0 13') +

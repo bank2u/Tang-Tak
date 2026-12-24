@@ -16,7 +16,7 @@
       'X marks the bucket.',
       'The captain has no legs. So?',
       'My ship is a bucket.',
-      'Treasure map: go to payday.',
+      'The map says: look in the bucket.',
       'I bury coins. Then I forget.',
       'All hands on the bucket.',
       'The sea is just big bucket.',

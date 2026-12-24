@@ -25,6 +25,7 @@
   var midnightTimer = null;
   var balance = null;
   var savedToDevice = true;
+  var workers = null;  // navigator.serviceWorker, when the app may use it
 
   function $(id) { return document.getElementById(id); }
   function draw(el, text) { el.innerHTML = Letters.draw(text); }
@@ -94,7 +95,7 @@
 
   // For offline use sw.js keeps this theme, and near the end of the cycle the next one too.
   function keepThemes() {
-    var worker = navigator.serviceWorker.controller;
+    var worker = workers && workers.controller;
     if (!worker || !state) { return; }
     var cycles = [state.payday.cycle];
     if (state.phase === 'low' || state.phase === 'payday') {
@@ -326,9 +327,6 @@
     drawMoney(isTyping);
     document.querySelector('meta[name="theme-color"]').content =
       getComputedStyle(document.body).backgroundColor;
-    if (Themes.isMissing(Themes.nameFor(state.payday.cycle, askedName()))) { // a new cycle, or a slow network
-      loadTheme(Themes.nameFor(state.payday.cycle, askedName()), dress);
-    }
   }
 
   function waitForMidnight() {
@@ -340,6 +338,9 @@
   // Phones pause timers in the background, so check again on return.
   function wake() {
     render();
+    var name = Themes.nameFor(state.payday.cycle, askedName());
+    if (Themes.isMissing(name)) { loadTheme(name, dress); } // a new cycle, or the network was slow or away
+    keepThemes();
     waitForMidnight();
   }
   function comeBack() {
@@ -353,7 +354,7 @@
   var isOutdated = false;     // sw.js has saved a newer copy than this page
 
   function checkForUpdate() {
-    var worker = navigator.serviceWorker.controller;
+    var worker = workers.controller;
     if (!worker || isOutdated || Date.now() - lastCheck < CHECK_EVERY) { return; }
     lastCheck = Date.now();
     worker.postMessage({ check: true });
@@ -402,14 +403,14 @@
   if ('serviceWorker' in navigator && !preview && /^http/.test(location.protocol)) {
     try {
       navigator.serviceWorker.register('sw.js')['catch'](function () {});
-      window.addEventListener('load', keepThemes);
-      var hadWorker = !!navigator.serviceWorker.controller;
-      navigator.serviceWorker.addEventListener('controllerchange', function () {
+      workers = navigator.serviceWorker;
+      var hadWorker = !!workers.controller;
+      workers.addEventListener('controllerchange', function () {
         if (hadWorker) { isOutdated = true; } // a new sw.js, so the page is from the old one
         hadWorker = true;
         keepThemes(); // for the first visit
       });
-      navigator.serviceWorker.addEventListener('message', function (event) {
+      workers.addEventListener('message', function (event) {
         if (event.data && event.data.updated) { isOutdated = true; }
       });
       document.addEventListener('visibilitychange', updateWhenHidden);

@@ -17,7 +17,7 @@
       'The moon has no fees.',
       'My rocket runs on noodles.',
       'Aliens asked for my hat.',
-      'Payday is only light days away.',
+      'My other bucket is a rocket.',
       'I came in peace. And a bucket.',
       'Zero gravity. Same round duck.'
     ],

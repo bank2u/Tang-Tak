@@ -16,7 +16,7 @@ Each theme is one file, `themes/<name>.js`. `themes.js` has the rest: `NAMES` li
 | Costume on the duck (`behind`, `face`) | The number: it is the answer people open the app for |
 | Extra jokes (`jokes`) | The duck's red bucket hat, eyes and brows: they are its identity and mood |
 
-No picture files, fonts or endless motion. A theme is about 1.5-2 KB; one picture costs more than the whole app.
+No picture files, fonts or endless motion. A theme is about 1-2 KB compressed; one picture costs more than the whole app.
 
 ## Add a theme
 
@@ -29,7 +29,7 @@ No picture files, fonts or endless motion. A theme is about 1.5-2 KB; one pictur
    - `trim(pen)`: on the lip. `Themes.onLip(t)` gives a point on it, `Themes.LIP` is its line. The number is drawn on top and starts at about y 170, so stay above that. Nothing hangs down on one side only.
    - `behind(pen)`: the head top is at 0,-90. In steady mode and two of the four phases only the part above y -40 shows, so the costume must work around the head. The hat covers x -30 to 30 above y -80. When the user is almost broke the duck is small, with the leak on its left, so use one bold shape with its own colour: thin or orange tubes read as straws, and round brown ones as bear ears.
    - `face(pen)`: drawn under the eyes (x -28 and 28, y -48) and bill (0,-45). Stay off those.
-   - `jokes`: 8 or more, 34 characters or fewer, simple English, about the bucket or the duck. Every phase tells them, so they must fit a full and an empty bucket. Steady mode (a low average early in the cycle) does not, so there is no need to write for it. Never joke that the user is poor.
+   - `jokes`: 8 or more, 34 characters or fewer, simple English, about the bucket or the duck. Every phase tells them, so they must fit a full and an empty bucket. Steady mode (a low average early in the cycle) does not, so there is no need to write for it. Do not make people long for payday, and never joke that the user is poor.
 3. Put the name in `CALENDAR`.
 4. Check it (below).
 

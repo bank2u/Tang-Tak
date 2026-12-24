@@ -25,7 +25,7 @@ const distance = (a, b) => Math.hypot(...[1, 3, 5].map((i) => parseInt(a.slice(i
 const draw = (theme, mood) => { // steady mode is drawn in the phases fresh and middle
   const steady = mood === 'steady';
   const state = { theme, phase: steady ? 'middle' : mood, steady, left: 0.5, text: '15' };
-  return Bucket.back(state) + Bucket.duck(state);
+  return Bucket.back(state) + Bucket.duck(state) + Bucket.front(state);
 };
 
 test('the calendar only names months and themes that exist', () => {
@@ -77,7 +77,7 @@ for (const name of names) {
   test(`${name}: light to draw, with no pictures, links or endless motion`, () => {
     for (const phase of Object.keys(JOKES)) {
       const count = (art) => (art.match(/<(?!\/)/g) || []).length;
-      assert.ok(count(draw(theme, phase)) - count(draw(null, phase)) <= 60, phase);
+      assert.ok(count(draw(theme, phase)) - count(draw(null, phase)) <= 80, phase);
       assert.doesNotMatch(draw(theme, phase), /<image|<animate|<style|url\((?!#)|href|undefined|NaN/);
     }
   });

@@ -19,7 +19,7 @@
       'Lanterns up. Spending down.',
       'I came for the oranges.'
     ],
-    sky: function (pen, tint) { // a full moon behind the bucket, and two lanterns
+    sky: function (pen, tint) { // a full moon behind the bucket
       return pen.dot(180, 188, 178, tint[0]);
     },
     left: function (pen) { // lucky oranges
@@ -27,7 +27,7 @@
       var leaf = pen.fill('M0 -16Q4 -32 22 -30Q20 -15 0 -16Z', '#3fb56f', 4) + pen.line('M4 -19L14 -25', '#1f7a45', 2.5);
       return scatter(pen, [[4, 384], [42, 386], [23, 354]], orange) + scatter(pen, [[23, 354], [4, 384, 0.8, -50]], leaf);
     },
-    trim: function (pen) { // a string of firecrackers from the pin, and red gems on the lip
+    trim: function (pen) { // red gems on the lip
       return scatter(pen, [0.12, 0.22, 0.33, 0.44, 0.56, 0.67, 0.78, 0.88].map(function (t) { return onLip(t); }), pen.fill('M0 -8L9 0L0 8L-9 0Z', '#ff4f64', 3));
     },
     right: function (pen) { // gold ingots

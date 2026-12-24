@@ -22,7 +22,7 @@
     ],
     sky: function (pen, tint) { // one wide cloud, and its rain
       return pen.fill('M40 176A42 42 0 0 1 22 96A54 54 0 0 1 92 40A96 74 0 0 1 268 40A54 54 0 0 1 338 96A42 42 0 0 1 320 176Z', tint[0]) +
-        pen.line('M22 206V228M22 268V290M338 206V228M338 268V290M44 238V260M316 238V260', tint[0], 10);
+        pen.line('M22 206V228M22 268V290M338 206V228M338 268V290', tint[0], 10);
     },
     left: function (pen) { // a frog
       return pen.move('translate(24 399) scale(1.2)', pen.dot(-15, -53, 11, '#7ed957', 4.5) + pen.dot(15, -53, 11, '#7ed957', 4.5) +
@@ -43,9 +43,9 @@
       }).join('');
     },
     behind: function (pen) { // a lotus leaf for an umbrella
-      return pen.line('M-52 -10Q-58 -60 -42 -100', INK, 11) + pen.line('M-52 -10Q-58 -60 -42 -100', '#4fb53a', 4.5) +
-        pen.fill('M-86 -88Q-78 -126 -38 -128Q2 -126 8 -90Q-2 -98 -12 -90Q-24 -100 -38 -91Q-52 -100 -64 -90Q-76 -98 -86 -88Z', '#6fd04e', 5) +
-        pen.line('M-39 -122V-97M-46 -120Q-62 -112 -65 -98M-32 -120Q-16 -112 -13 -98', '#3f9a35', 3.5);
+      return pen.line('M-50 -10Q-57 -60 -36 -100', INK, 11) + pen.line('M-50 -10Q-57 -60 -36 -100', '#4fb53a', 4.5) +
+        pen.move('translate(9 -2) rotate(-6 -38 -92)', pen.fill('M-86 -88Q-78 -126 -38 -128Q2 -126 8 -90Q-2 -98 -12 -90Q-24 -100 -38 -91Q-52 -100 -64 -90Q-76 -98 -86 -88Z', '#6fd04e', 5) +
+        pen.line('M-39 -122V-97M-46 -120Q-62 -112 -65 -98M-32 -120Q-16 -112 -13 -98', '#3f9a35', 3.5));
     }
   });
 }(typeof module === 'undefined' ? window.Themes : require('../themes.js')));

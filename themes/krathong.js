@@ -16,7 +16,7 @@
       'The moon came to see me.',
       'Candle on. Lights off. Saving.',
       'Bread boat? I ate it. Sorry.',
-      'I wished for payday. Again.',
+      'I wished for noodles. Again.',
       'Make a wish. I will guard it.',
       'Best seat on the river.'
     ],

@@ -21,7 +21,7 @@
       'Gift idea: water.',
       'The hat stays on. Antlers too.'
     ],
-    sky: function (pen, tint) { // pine trees and snow; the top right corner is for the bonus ribbon
+    sky: function (pen, tint) { // a pale sun and two pine trees
       var tree = pen.fill('M0 -212L19 -164H10L27 -112H15L36 -52H6V0H-6V-52H-36L-15 -112H-27L-10 -164H-19Z', tint[1]);
       return pen.dot(180, 200, 164, tint[0]) + scatter(pen, [[42, 390, 1.12], [318, 390, 1.12]], tree);
     },

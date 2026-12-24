@@ -230,9 +230,11 @@ button { cursor: pointer; touch-action: manipulation; }
 /* Payday: no money sheet, so the bucket and the words grow */
 .payday .date { font-size: 54px; }
 .payday .when { padding-bottom: 24px; }
-/* Bonus payday: one phrase as wide as the page. It lands after the first coins. */
+/* Bonus payday: a small line, and a big one as wide as the page. They land after the first coins, one by one. */
 .cheer .date { font-size: 48px; font-size: calc((min(100vw, 480px) - 2 * var(--gutter)) / 5.8); }
-.cheer .date .word { animation: land .5s .45s cubic-bezier(.2, .9, .3, 1) both; transform-origin: 50% 60%; }
+.cheer .date .word { display: block; margin: 0 auto; animation: land .5s .45s cubic-bezier(.2, .9, .3, 1) both; transform-origin: 50% 60%; }
+.cheer .date .word:first-child { margin: .2em auto; font-size: .62em; stroke-width: 38; }
+.cheer .date .word + .word { animation-delay: .6s; }
 @keyframes land {
   0% { opacity: 0; transform: scale(.6); }
   60% { opacity: 1; transform: scale(1.06); }

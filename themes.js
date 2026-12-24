@@ -57,7 +57,7 @@ var Themes = (function () {
   var BONUS = {
     months: ['12', '01'],
     word: 'BONUS',
-    cheer: 'รวยไม่ไหวแล้ว', // 'too rich to handle', in place of 'It's payday!'
+    cheer: 'โบนัสออก รวยไม่ไหวแล้ว', // 'bonus is here, too rich to handle', in place of 'It's payday!'
     jokes: [
       'Bonus? I heard bonus.',
       'Can ducks get a bonus?',

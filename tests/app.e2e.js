@@ -381,9 +381,12 @@ const server = http.createServer(async (req, res) => {
       await page.setViewportSize({ width, height });
       await page.goto(`${url}?today=2027-12-24`); // with "Moved from the 25th"
       await page.waitForSelector('#app:not([hidden])');
-      const seen = await page.evaluate(() => { const r = document.querySelector('.date .word').getBoundingClientRect(); const d = document.documentElement;
-        return [r.left, innerWidth - r.right, innerWidth - d.scrollWidth, innerHeight - d.scrollHeight]; });
+      const seen = await page.evaluate(() => { const all = [...document.querySelectorAll('.date .word')].map((e) => e.getBoundingClientRect()); const d = document.documentElement;
+        return [Math.min(...all.map((r) => r.left)), innerWidth - Math.max(...all.map((r) => r.right)), innerWidth - d.scrollWidth, innerHeight - d.scrollHeight,
+          all.length, all[1].top - all[0].bottom, document.getElementById('joke').offsetHeight]; });
       assert.ok(seen[0] >= 10 && seen[1] >= 10 && seen[2] >= 0 && seen[3] >= 0, `${width}x${height} ${seen}`);
+      assert.ok(seen[4] === 2 && seen[5] >= -1, `${width}x${height} two lines ${seen}`);
+      assert.ok(seen[6] < 50, `${width}x${height} the bubble has no room ${seen}`);
       await page.close();
     }
   });

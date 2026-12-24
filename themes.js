@@ -44,11 +44,12 @@ var Themes = (function () {
     '12': ['christmas']
   };
 
-  // A ribbon under YAY on payday, and some jokes during the cycle.
+  // A ribbon under YAY and a big cheer on payday, and some jokes during the cycle.
   // Works on top of any theme. Not everybody gets a bonus, so the jokes promise nothing.
   var BONUS = {
     months: ['12', '01'],
     word: 'BONUS',
+    cheer: 'รวยไม่ไหวแล้ว', // 'too rich to handle', in place of 'It's payday!'
     jokes: [
       'Bonus? I heard bonus.',
       'Can ducks get a bonus?',
@@ -129,6 +130,7 @@ var Themes = (function () {
       name: art ? name : 'plain',
       art: art,
       bonus: hasBonus ? BONUS.word : '',
+      cheer: hasBonus ? BONUS.cheer : '',
       jokes: (art ? art.jokes : []).concat(hasBonus ? BONUS.jokes : [])
     };
   }

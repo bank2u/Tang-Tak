@@ -60,4 +60,4 @@ The second one needs [Playwright](https://playwright.dev).
 
 ## Credits
 
-The big digits and the lettering are outlines from Lilita One by Juan Montoreano, [SIL Open Font License 1.1](https://openfontlicense.org).
+The big digits and the lettering are outlines from Lilita One by Juan Montoreano, [SIL Open Font License 1.1](https://openfontlicense.org). The Thai phrase on a bonus payday is outlines from Mitr by Cadson Demak, under the same license.

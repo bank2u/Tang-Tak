@@ -105,6 +105,8 @@ button { cursor: pointer; touch-action: manipulation; }
   position: absolute; top: 0; left: 0; width: 100%; height: 100%;
   overflow: visible; stroke-linecap: round; stroke-linejoin: round;
 }
+/* Payday coins. Under .scene svg, so they need its weight to have their own size. */
+.scene .coin { top: -15%; width: 18.4%; height: 13.8%; opacity: 0; }
 .actor { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
 .low .actor { z-index: 1; }
 
@@ -225,6 +227,14 @@ button { cursor: pointer; touch-action: manipulation; }
 /* Payday: no money sheet, so the bucket and the words grow */
 .payday .date { font-size: 54px; }
 .payday .when { padding-bottom: 24px; }
+/* Bonus payday: one phrase as wide as the page. It lands after the first coins. */
+.cheer .date { font-size: 48px; font-size: calc((min(100vw, 480px) - 2 * var(--gutter)) / 5.8); }
+.cheer .date .word { animation: land .5s .45s cubic-bezier(.2, .9, .3, 1) both; transform-origin: 50% 60%; }
+@keyframes land {
+  0% { opacity: 0; transform: scale(.6); }
+  60% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
 
 /* Motion: the duck plays its part once, on opening and on every tap. */
 .move .actor { will-change: transform; }
@@ -234,6 +244,13 @@ button { cursor: pointer; touch-action: manipulation; }
 .steady .move .actor { animation: bob 2s ease-in-out; }
 .low .move .actor { animation: shiver .9s linear; }
 .payday .move .actor { animation: jump 1.1s cubic-bezier(.3, 0, .3, 1); transform-origin: 40% 30%; }
+.payday .move .coin { animation: drop .85s cubic-bezier(.45, .05, .85, .6) both; }
+@keyframes drop {
+  0% { opacity: 0; transform: translateY(0) rotate(-50deg); }
+  15% { opacity: 1; }
+  99% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(400%) rotate(40deg); } /* behind the wall by now */
+}
 @keyframes float {
   0% { transform: translateY(9%) rotate(0deg); }
   25% { transform: translateY(-2%) rotate(-5deg); }
@@ -268,7 +285,7 @@ button { cursor: pointer; touch-action: manipulation; }
   100% { transform: scale(1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bucket.move .actor, .money.open { animation: none; }
+  .bucket.move .actor, .payday .move .coin, .cheer .date .word, .money.open { animation: none; }
 }
 
 /* Small phones: keep everything on one screen */
@@ -300,6 +317,7 @@ button { cursor: pointer; touch-action: manipulation; }
   .bucket { flex: 1 1 50%; min-height: 0; max-height: none; }
   .side { flex: 1 1 50%; min-width: 0; padding: 16px; justify-content: center; }
   .money, .money.open { margin-top: 6px; }
+  .cheer .date { font-size: 40px; font-size: calc((min(100vw, 860px) / 2 - 60px) / 5.8); }
 }
 
 /* Very narrow phones: room for six digits */

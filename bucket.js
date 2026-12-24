@@ -4,6 +4,7 @@
  * The scene is 360x420 and has three layers, so the duck can sit between the
  * back and the front of the bucket and move without anything being redrawn:
  *   back(state)   clouds, shadow, handle, the opening
+ *   rain(state)   on payday, coins that fall into the bucket behind the duck
  *   duck(state)   the duck, which carries the mood
  *   front(state)  the wall with the water line, the number, the lip, the leak
  * state.steady, in the phases fresh and middle, swaps the duck for the calm one.
@@ -132,6 +133,21 @@ var Bucket = (function () {
         line('M250 106q16 -7 30 0M66 110q12 -6 22 -1', '#fff', 4));
     }
     return art;
+  }
+
+  /* ---- Falling coins ----
+   * Each one is a small picture of its own, so a phone only has to move it.
+   * They are out of sight until style.css drops them, and end behind the wall.
+   */
+
+  // [x in the scene, seconds to wait]. Few and big: each one is seen.
+  var RAIN = [[212, 0], [274, 0.16], [134, 0.32], [240, 0.5], [184, 0.7]];
+
+  function rain(state) {
+    if (state.phase !== 'payday') { return ''; }
+    return RAIN.map(function (c) {
+      return '<svg class="coin" viewBox="-33 -29 66 58" style="left:' + (c[0] - 33) / 3.6 + '%;animation-delay:' + c[1] + 's" focusable="false">' + coin(0, 0, 29, -14) + '</svg>';
+    }).join('');
   }
 
   /* ---- Duck ----
@@ -328,6 +344,7 @@ var Bucket = (function () {
   return {
     face: face,
     back: back,
+    rain: rain,
     duck: function (state) { return DUCKS[state.steady ? 'steady' : state.phase](state.theme); },
     front: front
   };

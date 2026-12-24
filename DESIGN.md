@@ -110,13 +110,14 @@ Soft and thick, like a sticker. Outlines are 4 to 6 units wide in the 360x420 sc
 - **Scene:** `bucket.js` draws three stacked SVG layers: back, duck, front. One large button, with no icon or hint next to the joke. A tap changes the joke and plays the duck again.
 - **Duck:** a round rubber duck seen from the front, with wide-set eyes, a small soft bill and pink cheeks. Its own mark is the hat: a tiny red bucket with a wire handle. The hat does a job in each phase (worn, slipping, standing under the leak, holding coins), so keep it in every new pose. Both wings are one shape, `wing()`: turn it, never redraw or resize it. Only the face changes the mood.
 - **Money:** one small text link, "Add money left", until the user taps it. Then the form pops up as a small bucket: a red lip with a yellow pin on the left and a yellow close button on the right, and the field inside. A saved average shows on a plain card with an Update button. Update opens the same form with a small "Remove" link under Save, which clears the amount at once and brings back "Add money left". It is hidden on payday.
-- **Bonus:** on payday in December and January a folded red BONUS ribbon sits under YAY. During the cycle only the jokes mention it.
+- **Payday coins:** five coins, bigger than those in the pile, fall behind the duck into the bucket. Few and big, so each one is seen.
+- **Bonus:** on payday in December and January a folded red BONUS ribbon sits under YAY, and "รวยไม่ไหวแล้ว" replaces "It's payday!", as wide as the page. It replaces instead of adding, so the day feels bigger without more on the screen. The phrase is a drawn shape too (`PHRASES` in `letters.js`). During the cycle only the jokes mention it.
 - **Joke:** a white speech bubble above the scene. Its tail points to the side where the duck is: left, or right when almost broke. Lines come from `jokes.js` in random order, and none repeats until all in the phase have been shown.
 - **Low average:** at 50 THB a day or less the card gets a warning sign. In steady mode it keeps its pale colour, because a red card for weeks only scolds. When almost broke it turns red with white text, the only strong colour besides the page itself.
 - **Error:** red border, red focus ring and red text under the field. It clears when the user types.
 
 ## Motion
-The duck floats, peeks, bobs, shivers or jumps once on opening and once per tap. Only its layer moves, by `transform`, so an old phone never redraws the picture. The money form grows up once from its bottom edge when opened. Nothing loops, and reduced motion turns it all off.
+The duck floats, peeks, bobs, shivers or jumps once on opening and once per tap. On payday the coins fall with it, and the bonus phrase lands once on opening. Only small layers move, by `transform`, so an old phone never redraws the picture. The money form grows up once from its bottom edge when opened. Nothing loops, and reduced motion turns it all off.
 
 ## Do's and Don'ts
 - **Do** keep the number, the field and Save visible above an open keyboard: only the bucket and the form stay (`.typing` in `style.css`).

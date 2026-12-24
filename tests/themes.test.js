@@ -54,7 +54,7 @@ test('one cycle keeps one theme, and a month with several uses them all', () => 
 });
 
 test('a name that was removed falls back to the plain app', () => {
-  assert.deepStrictEqual(Themes.forCycle('2027-06', 'gone'), { name: 'plain', art: null, bonus: '', jokes: [] });
+  assert.deepStrictEqual(Themes.forCycle('2027-06', 'gone'), { name: 'plain', art: null, bonus: '', cheer: '', jokes: [] });
 });
 
 for (const name of names) {
@@ -110,6 +110,12 @@ test('every theme has a file, a Thai name and nothing extra in the folder', () =
   assert.deepStrictEqual(files, names.map((name) => name + '.js').sort());
   assert.deepStrictEqual(Object.keys(Themes.LIST).sort(), names.slice().sort());
   for (const name of names) { assert.match(Themes.NAMES[name], /[\u0e00-\u0e7f]/); }
+});
+
+test('the whole app stays under 200 KB, as PRODUCT.md promises', () => {
+  const files = ['index.html', 'style.css', 'sw.js', 'manifest.webmanifest', 'holidays.js', 'payday.js', 'jokes.js', 'themes.js', 'letters.js', 'bucket.js', 'app.js', 'icons/icon-192.png', ...names.map((name) => `themes/${name}.js`)];
+  const total = files.reduce((sum, file) => sum + fs.statSync(path.join(__dirname, '..', file)).size, 0);
+  assert.ok(total <= 200 * 1024, total + ' bytes');
 });
 
 test('small to load: themes.js and each theme stay under 3 KB compressed', () => {

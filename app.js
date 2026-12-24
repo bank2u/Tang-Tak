@@ -117,6 +117,7 @@
       text: state.phase === 'payday' ? 'YAY' : String(state.daysLeft)
     };
     $('back').innerHTML = Bucket.back(picture);
+    $('rain').innerHTML = Bucket.rain(picture);
     $('duck').innerHTML = Bucket.duck(picture);
     $('front').innerHTML = Bucket.front(picture);
   }
@@ -308,7 +309,9 @@
     paintForm();
 
     $('unit').textContent = isPayday ? date : unit;
-    draw($('date'), isPayday ? 'It\u2019s payday!' : date);
+    var cheer = isPayday ? look.cheer : ''; // on a bonus payday
+    draw($('date'), cheer || (isPayday ? 'It\u2019s payday!' : date));
+    if (cheer) { document.body.className += ' cheer'; }
     show($('moved'), state.payday.moved);
     $('summary').textContent = (isPayday ? 'YAY! It\u2019s payday! ' : n + ' ' + unit + ', ') +
       date + (state.payday.moved ? '. Moved from the 25th.' : '');

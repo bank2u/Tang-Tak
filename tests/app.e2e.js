@@ -81,7 +81,7 @@ const server = http.createServer(async (req, res) => {
     await page.close();
 
     page = await open(context, '2026-12-25T09:00:00');
-    assert.strictEqual(await text(page, 'date'), 'It\u2019s payday!');
+    assert.strictEqual(await text(page, 'date'), Themes.BONUS.cheer); // December is a bonus payday
     assert.ok(!(await page.locator('#money').isVisible()));
     await page.close();
 
@@ -333,6 +333,50 @@ const server = http.createServer(async (req, res) => {
       assert.strictEqual(lip, name ? Themes.LIST[name].colors.lip : '', day);
       const drawn = await page.evaluate(() => document.getElementById('scene').innerHTML.includes(Letters.outline('BONUS').path));
       assert.strictEqual(drawn, bonus, day);
+      await page.close();
+    }
+  });
+
+  test('payday: coins fall once into the bucket, and a bonus payday has its own words', {}, async (context) => {
+    for (const [day, words] of [['2027-05-25', 'It\u2019s payday!'], ['2026-12-25', Themes.BONUS.cheer], ['2027-01-25', Themes.BONUS.cheer]]) {
+      const page = await context.newPage();
+      await page.goto(`${url}?today=${day}`);
+      await page.waitForSelector('#app:not([hidden])');
+      assert.strictEqual(await text(page, 'date'), words, day);
+      assert.ok(await page.locator('#date svg').count(), day + ' is drawn');
+      const end = await page.evaluate(() => {
+        const coins = document.getAnimations().filter((a) => a.animationName === 'drop');
+        const lip = document.getElementById('scene').getBoundingClientRect();
+        coins.forEach((a) => { a.pause(); a.currentTime = a.effect.getComputedTiming().endTime * 0.9999; });
+        return { count: coins.length, loops: coins.some((a) => a.effect.getTiming().iterations !== 1),
+          top: Math.min(...[...document.querySelectorAll('.coin')].map((e) => (e.getBoundingClientRect().top - lip.top) / lip.height * 420)) };
+      });
+      assert.ok(end.count === 5 && !end.loops && end.top > 141, day + JSON.stringify(end)); // 141: the lowest point of the opening
+      await page.close();
+    }
+    const page = await context.newPage();
+    await page.goto(`${url}?today=2026-12-24`);
+    await page.waitForSelector('#app:not([hidden])');
+    assert.strictEqual(await page.locator('.coin').count(), 0);
+  });
+
+  test('with reduced motion nothing falls, and the bonus words are there at once', { reducedMotion: 'reduce' }, async (context) => {
+    const page = await context.newPage();
+    await page.goto(`${url}?today=2026-12-25`);
+    await page.waitForSelector('#app:not([hidden])');
+    assert.deepStrictEqual(await page.evaluate(() => [document.getAnimations().length, getComputedStyle(document.querySelector('.coin')).opacity,
+      getComputedStyle(document.querySelector('.cheer .date .word')).opacity]), [0, '0', '1']);
+  });
+
+  test('the bonus words fit the screen, also sideways', { reducedMotion: 'reduce' }, async (context) => {
+    for (const [width, height] of [[320, 568], [360, 640], [412, 915], [667, 375], [740, 360]]) {
+      const page = await context.newPage();
+      await page.setViewportSize({ width, height });
+      await page.goto(`${url}?today=2027-12-24`); // with "Moved from the 25th"
+      await page.waitForSelector('#app:not([hidden])');
+      const seen = await page.evaluate(() => { const r = document.querySelector('.date .word').getBoundingClientRect(); const d = document.documentElement;
+        return [r.left, innerWidth - r.right, innerWidth - d.scrollWidth, innerHeight - d.scrollHeight]; });
+      assert.ok(seen[0] >= 10 && seen[1] >= 10 && seen[2] >= 0 && seen[3] >= 0, `${width}x${height} ${seen}`);
       await page.close();
     }
   });

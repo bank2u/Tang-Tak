@@ -327,10 +327,10 @@ const server = http.createServer(async (req, res) => {
   });
 
   test('the calendar picks the theme, and the bonus shows on payday in December and January only', {}, async (context) => {
-    for (const [day, name, bonus] of [['2026-12-23', 'christmas', false], ['2026-12-25', 'christmas', true], ['2026-12-26', 'newyear', false], ['2027-01-25', 'newyear', true], ['2027-02-25', 'lunar', false], ['2027-04-13', 'songkran', false], ['2027-06-10', null, false]]) {
+    for (const [day, name, bonus] of [['2026-12-23', 'christmas', false], ['2026-12-25', 'christmas', true], ['2026-12-26', 'newyear', false], ['2027-01-25', 'newyear', true], ['2027-02-25', 'lunar', false], ['2027-04-13', 'songkran', false], ['2027-06-10', 'rain', false], ['2027-08-10', Themes.pickName('2027-08'), false], ['2027-11-13', 'krathong', false]]) {
       const page = await open(context, day + 'T09:00:00');
       const lip = await page.evaluate(() => document.documentElement.style.getPropertyValue('--lip'));
-      assert.strictEqual(lip, name ? Themes.LIST[name].colors.lip : '', day);
+      assert.strictEqual(lip, Themes.LIST[name].colors.lip, day);
       const drawn = await page.evaluate(() => document.getElementById('scene').innerHTML.includes(Letters.outline('BONUS').path));
       assert.strictEqual(drawn, bonus, day);
       await page.close();
@@ -396,7 +396,7 @@ const server = http.createServer(async (req, res) => {
   });
 
   test('only the theme of the running cycle is loaded', {}, async (context) => {
-    for (const [day, files] of [['2026-12-23', ['christmas.js']], ['2027-04-13', ['songkran.js']], ['2027-06-10', []]]) {
+    for (const [day, files] of [['2026-12-23', ['christmas.js']], ['2027-04-13', ['songkran.js']], ['2027-11-13', ['krathong.js']]]) {
       const asked = [];
       const note = (request) => { if (request.url().includes('/themes/')) { asked.push(request.url().split('/').pop()); } };
       context.on('request', note);

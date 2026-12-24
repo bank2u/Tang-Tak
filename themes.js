@@ -29,7 +29,11 @@ var Themes = (function () {
     lunar: 'ตรุษจีน',
     summer: 'หน้าร้อน',
     songkran: 'สงกรานต์',
-    christmas: 'คริสต์มาส'
+    rain: 'หน้าฝน',
+    krathong: 'ลอยกระทง',
+    christmas: 'คริสต์มาส',
+    space: 'อวกาศ',
+    pirate: 'โจรสลัด'
   };
 
   // What each pay cycle wears, by the month of its payday: '04' is 26 Mar to 25 Apr.
@@ -41,6 +45,12 @@ var Themes = (function () {
     '03': ['summer'],
     '04': ['songkran'],
     '05': ['summer'],
+    '06': ['rain'],
+    '07': ['rain', 'space', 'pirate'],
+    '08': ['rain', 'space', 'pirate'],
+    '09': ['rain', 'space', 'pirate'],
+    '10': ['rain'],
+    '11': ['krathong'],
     '12': ['christmas']
   };
 

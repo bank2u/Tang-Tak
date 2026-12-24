@@ -27,7 +27,7 @@ A year with no list is checked for weekends only, and the app says so. The lists
 
 ## Change the themes
 
-Each pay cycle can wear a theme, such as Songkran for the April payday. The calendar is in `themes.js`, and each theme is a file in `themes/`. The app loads only the one it needs. Set `LIVE` to `false` there to switch all of them off. The steps to add, remove or move one are in `.claude/skills/theme/SKILL.md`, which Claude Code also uses as a skill.
+Each pay cycle can wear a theme, such as Songkran for the April payday. July, August and September pick one of rain, space and pirates, and the pick is the same on every phone. The calendar is in `themes.js`, and each theme is a file in `themes/`. The app loads only the one it needs. Set `LIVE` to `false` there to switch all of them off. The steps to add, remove or move one are in `.claude/skills/theme/SKILL.md`, which Claude Code also uses as a skill.
 
 ## Files
 

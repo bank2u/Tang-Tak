@@ -24,7 +24,7 @@ const contrast = (a, b) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(lig
 const distance = (a, b) => Math.hypot(...[1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)));
 const draw = (theme, mood) => { // steady mode is drawn in the phases fresh and middle
   const steady = mood === 'steady';
-  const state = { theme, phase: steady ? 'middle' : mood, steady, left: 0.5, cycleLength: 30, text: '15' };
+  const state = { theme, phase: steady ? 'middle' : mood, steady, left: 0.5, text: '15' };
   return Bucket.back(state) + Bucket.duck(state);
 };
 
@@ -82,6 +82,18 @@ for (const name of names) {
     }
   });
 }
+
+test('themes keep the sky quiet: page tints only, no outlines', () => {
+  const pen = {};
+  const used = [];
+  const note = (color, width) => { used.push(color); assert.ok(!width, 'an outline in the sky'); return ''; };
+  Object.assign(pen, { fill: (d, c, w) => note(c, w), dot: (x, y, r, c, w) => note(c, w), oval: (x, y, a, b, c, w) => note(c, w), line: (d, c) => note(c), cloud: (x, y, s, c) => note(c), drop: () => note('drop'), move: (t, art) => art });
+  for (const name of names) {
+    used.length = 0;
+    if (Themes.LIST[name].sky) { Themes.LIST[name].sky(pen, ['light', 'dark']); }
+    assert.deepStrictEqual(used.filter((c) => c !== 'light' && c !== 'dark'), [], name);
+  }
+});
 
 test('jokes: 8 or more per theme, 34 characters or fewer, none told twice', () => {
   const all = Object.values(JOKES).flat().concat(Themes.BONUS.jokes);

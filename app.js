@@ -114,7 +114,6 @@
       phase: state.phase,
       steady: mood === 'steady',
       left: state.left,
-      cycleLength: state.cycleLength,
       text: state.phase === 'payday' ? 'YAY' : String(state.daysLeft)
     };
     $('back').innerHTML = Bucket.back(picture);

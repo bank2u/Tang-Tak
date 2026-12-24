@@ -79,7 +79,11 @@ Each phase floods the page with one colour. The money card uses a pale tint of t
 
 **The Three Signals Rule.** A phase always shows in colour, water level and duck together, so it never depends on colour alone.
 
-**The Costume Rule.** A seasonal theme (`themes.js`) may repaint the bucket, swap the clouds for other sky, stand one thing on the ground at each side, trim the lip, dress the duck and add jokes. It never changes the page colour, the water or the number, because those carry the countdown. One theme lasts a whole pay cycle.
+**The Costume Rule.** A seasonal theme (`themes.js`) may repaint the bucket, swap the clouds for one quiet shape, stand one thing on the ground at each side, trim the lip, dress the duck and add jokes. It never changes the page colour, the water or the number, because those carry the countdown. One theme lasts a whole pay cycle.
+
+**The Room Rule.** The number is still the giant, but it leaves about 35 units of bucket free at each side. Nothing else is drawn on the wall except the water, the shine and the leak. On payday the coins inside are gold on gold, so YAY stays clear.
+
+**The Balance Rule.** The left and right side weigh the same: one thing on the ground at each side, about the same size, and a quiet symmetric shape in the page colour behind the bucket. When almost broke the duck itself is the thing on the right.
 
 ## Typography
 The big digits and "YAY" are drawn shapes (outlines from Lilita One) in `bucket.js`. The date, card titles, the average and button labels use the same letters, drawn as shapes by `letters.js`. They look the same on every phone and no font downloads. The date is white with an ink outline, like the number. Everything else uses the phone's own font, rounded where the phone has one.
@@ -106,7 +110,7 @@ Soft and thick, like a sticker. Outlines are 4 to 6 units wide in the 360x420 sc
 - **Scene:** `bucket.js` draws three stacked SVG layers: back, duck, front. One large button, with no icon or hint next to the joke. A tap changes the joke and plays the duck again.
 - **Duck:** a round rubber duck seen from the front, with wide-set eyes, a small soft bill and pink cheeks. Its own mark is the hat: a tiny red bucket with a wire handle. The hat does a job in each phase (worn, slipping, standing under the leak, holding coins), so keep it in every new pose. Both wings are one shape, `wing()`: turn it, never redraw or resize it. Only the face changes the mood.
 - **Money:** one small text link, "Add money left", until the user taps it. Then the form pops up as a small bucket: a red lip with a yellow pin on the left and a yellow close button on the right, and the field inside. A saved average shows on a plain card with an Update button. Update opens the same form with a small "Remove" link under Save, which clears the amount at once and brings back "Add money left". It is hidden on payday.
-- **Bonus:** in the December and January cycles a small folded red BONUS ribbon hangs on the handle, under the grip when almost broke. On payday it grows and sits under YAY.
+- **Bonus:** on payday in December and January a folded red BONUS ribbon sits under YAY. During the cycle only the jokes mention it.
 - **Joke:** a white speech bubble above the scene. Its tail points to the side where the duck is: left, or right when almost broke. Lines come from `jokes.js` in random order, and none repeats until all in the phase have been shown.
 - **Low average:** at 50 THB a day or less the card gets a warning sign. In steady mode it keeps its pale colour, because a red card for weeks only scolds. When almost broke it turns red with white text, the only strong colour besides the page itself.
 - **Error:** red border, red focus ring and red text under the field. It clears when the user types.

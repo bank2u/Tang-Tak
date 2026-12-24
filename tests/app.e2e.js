@@ -326,13 +326,27 @@ const server = http.createServer(async (req, res) => {
     }
   });
 
-  test('the calendar picks the theme, and the bonus shows in December and January only', {}, async (context) => {
-    for (const [day, name, bonus] of [['2026-12-23', 'christmas', true], ['2026-12-26', 'newyear', true], ['2027-04-13', 'songkran', false], ['2027-06-10', null, false]]) {
+  test('the calendar picks the theme, and the bonus shows on payday in December and January only', {}, async (context) => {
+    for (const [day, name, bonus] of [['2026-12-23', 'christmas', false], ['2026-12-25', 'christmas', true], ['2026-12-26', 'newyear', false], ['2027-01-25', 'newyear', true], ['2027-02-25', 'lunar', false], ['2027-04-13', 'songkran', false], ['2027-06-10', null, false]]) {
       const page = await open(context, day + 'T09:00:00');
       const lip = await page.evaluate(() => document.documentElement.style.getPropertyValue('--lip'));
       assert.strictEqual(lip, name ? Themes.LIST[name].colors.lip : '', day);
-      const drawn = await page.evaluate(() => document.getElementById('back').innerHTML.includes(Letters.outline('BONUS').path));
+      const drawn = await page.evaluate(() => document.getElementById('scene').innerHTML.includes(Letters.outline('BONUS').path));
       assert.strictEqual(drawn, bonus, day);
+      await page.close();
+    }
+  });
+
+  test('the number leaves some bucket free at both sides', {}, async (context) => {
+    for (const day of ['2027-05-27', '2027-06-05', '2027-06-20', '2027-06-25']) { // 29, 20, 5, YAY
+      const page = await context.newPage();
+      await page.goto(`${url}?today=${day}`);
+      const [left, right] = await page.evaluate(() => {
+        const scene = document.getElementById('scene').getBoundingClientRect();
+        const digits = [...document.querySelectorAll('#front g[clip-path^="url(#n"]')].map((e) => e.getBoundingClientRect());
+        return [Math.min(...digits.map((r) => r.left)), Math.max(...digits.map((r) => r.right))].map((x) => (x - scene.left) / scene.width * 360);
+      });
+      assert.ok(left >= 55 && right <= 305 && right - left > 40, day + ' ' + left + ' ' + right); // the wall is about 45 to 315 here
       await page.close();
     }
   });
